@@ -1,0 +1,509 @@
+/* iOS 18 Modal Sheets, Action Sheets, Grabber Handle & Sheet Contents */
+
+.ios-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--material-backdrop);
+  opacity: 1;
+  transition: opacity 0.22s ease;
+  will-change: opacity;
+}
+
+.ios-modal.hidden {
+  display: none !important;
+}
+
+.ios-modal.is-closing {
+  opacity: 0;
+}
+
+@keyframes iosSheetSlideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.ios-sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 92dvh;
+  background: var(--bg-grouped);
+  border-radius: var(--r-2xl) var(--r-2xl) 0 0;
+  box-shadow: var(--shadow-sheet);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(18px + var(--sab));
+  animation: iosSheetSlideUp 0.3s var(--spring);
+  transition: transform 0.24s var(--spring);
+  will-change: transform;
+  contain: layout style;
+  touch-action: pan-y;
+}
+
+.ios-modal.is-closing .ios-sheet {
+  transform: translateY(100%);
+}
+
+@media (min-width: 640px) {
+  .ios-modal {
+    align-items: center;
+    padding: 20px;
+  }
+  .ios-sheet {
+    border-radius: var(--r-2xl);
+    max-height: 88dvh;
+    padding-bottom: 18px;
+  }
+}
+
+/* Grabber handle */
+.ios-sheet-grabber {
+  width: 36px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--label-tertiary);
+  margin: 8px auto 4px;
+  flex-shrink: 0;
+}
+
+.ios-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 18px 12px;
+  flex-shrink: 0;
+}
+
+.ios-sheet-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+}
+
+.ios-sheet-subtitle {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--label-secondary);
+}
+
+.ios-sheet-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--bg-fill-tertiary);
+  color: var(--label-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.14s var(--spring);
+}
+
+.ios-sheet-close:active {
+  transform: scale(0.90);
+}
+
+.ios-sheet-scroll {
+  overflow-y: auto;
+  padding: 0 16px;
+  flex: 1 1 auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ios-sheet-actions {
+  padding: 14px 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* ---------- Confirm Return Hero Card ---------- */
+.confirm-card {
+  background: var(--bg-grouped-secondary);
+  border-radius: var(--r-xl);
+  padding: 18px 16px;
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.confirm-bank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: var(--bg-fill-tertiary);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label-primary);
+}
+
+.confirm-big-amount {
+  margin: 10px 0 6px;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--label-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.confirm-meta-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13.5px;
+  color: var(--label-secondary);
+}
+
+.confirm-warns {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.confirm-guide-text {
+  margin: 12px 4px 0;
+  text-align: center;
+  font-size: 13.5px;
+  line-height: 1.42;
+  color: var(--label-secondary);
+}
+
+/* Row tùy chọn "Tự mở app" + chọn nhanh ngân hàng ngay trên nút Đã chuyển */
+.confirm-options-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--bg-grouped-secondary);
+  box-shadow: var(--shadow-card);
+}
+
+.confirm-auto-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--label-primary);
+  cursor: pointer;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.confirm-auto-open input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.confirm-checkbox-ui {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.8px solid var(--ios-gray-2);
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s var(--spring);
+}
+
+.confirm-checkbox-ui::after {
+  content: "";
+  width: 5px;
+  height: 9px;
+  border-right: 2.2px solid #FFFFFF;
+  border-bottom: 2.2px solid #FFFFFF;
+  transform: rotate(42deg) translate(-0.5px, -1px) scale(0);
+  transition: transform 0.18s var(--spring);
+}
+
+.confirm-auto-open input:checked + .confirm-checkbox-ui {
+  background: var(--ios-blue);
+  border-color: var(--ios-blue);
+}
+
+.confirm-auto-open input:checked + .confirm-checkbox-ui::after {
+  transform: rotate(42deg) translate(-0.5px, -1px) scale(1);
+}
+
+.confirm-bank-picker {
+  flex-shrink: 0;
+  padding-left: 10px;
+  border-left: 0.5px solid var(--separator);
+}
+
+.confirm-bank-picker .ios-select {
+  font-size: 13.5px;
+  font-weight: 600;
+  max-width: 112px;
+}
+
+/* Auto-next countdown */
+.countdown-box {
+  background: var(--ios-green-soft);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+}
+
+.countdown-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ios-green-text);
+}
+
+/* Issue Box & Chip Picker */
+.issue-picker-box {
+  background: var(--bg-grouped-secondary);
+  border-radius: var(--r-lg);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.issue-picker-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label-secondary);
+}
+
+.chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ios-chip {
+  padding: 7px 12px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--bg-fill-tertiary);
+  color: var(--label-primary);
+  transition: transform 0.14s var(--spring), background-color 0.14s ease, color 0.14s ease;
+}
+
+.ios-chip:active {
+  transform: scale(0.95);
+}
+
+.ios-chip.active {
+  background: var(--ios-orange);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* ---------- Detail Copy Rows ---------- */
+.copy-val {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--label-primary);
+  word-break: break-word;
+  margin-top: 2px;
+}
+
+.copy-pill {
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  background: var(--ios-blue-soft);
+  color: var(--ios-blue);
+  font-size: 12.5px;
+  font-weight: 600;
+  flex-shrink: 0;
+  transition: transform 0.14s var(--spring), background-color 0.14s ease;
+}
+
+.copy-pill:active {
+  transform: scale(0.92);
+}
+
+.copy-pill.copied {
+  background: var(--ios-green-soft);
+  color: var(--ios-green-text);
+}
+
+/* ---------- Genuine iOS Action Sheet (replaces browser confirm()) ---------- */
+.ios-action-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  background: var(--material-backdrop);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px 10px calc(12px + var(--sab));
+  animation: iosFadeIn 0.18s ease;
+}
+
+.ios-action-backdrop.hidden {
+  display: none !important;
+}
+
+@keyframes iosFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ios-action-stack {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: iosSheetSlideUp 0.28s var(--spring);
+}
+
+.ios-action-group {
+  background: var(--material-bar);
+  -webkit-backdrop-filter: saturate(200%) blur(32px);
+  backdrop-filter: saturate(200%) blur(32px);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 0.5px solid var(--material-bar-border);
+}
+
+.ios-action-header {
+  padding: 14px 18px;
+  text-align: center;
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.ios-action-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--label-secondary);
+}
+
+.ios-action-message {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.38;
+  color: var(--label-secondary);
+}
+
+.ios-action-btn {
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 16px;
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--ios-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.12s ease;
+}
+
+.ios-action-btn + .ios-action-btn {
+  border-top: 0.5px solid var(--separator);
+}
+
+.ios-action-btn:active {
+  background: var(--bg-fill-tertiary);
+}
+
+.ios-action-btn.destructive {
+  color: var(--ios-red);
+}
+
+.ios-action-btn.cancel {
+  font-weight: 600;
+  background: var(--bg-grouped-secondary);
+  border-radius: 16px;
+  border: 0.5px solid var(--material-bar-border);
+}
+
+/* ---------- Inline Transition State (gộp chung 1 sheet, không chồng 2 màn hình) ---------- */
+.confirm-launching {
+  padding: 28px 16px 32px;
+  text-align: center;
+  animation: iosPopIn 0.22s var(--spring);
+}
+
+@keyframes iosPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.launching-icon-wrap {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: var(--ios-green-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.launching-spinner {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(52, 199, 89, 0.25);
+  border-top-color: var(--ios-green);
+  will-change: transform;
+  animation: iosSpin 0.72s linear infinite;
+}
+
+@keyframes iosSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.launching-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--label-primary);
+}
+
+.launching-detail {
+  margin-top: 5px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ios-teal);
+  font-variant-numeric: tabular-nums;
+}
+
+.launching-sub {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--label-secondary);
+}

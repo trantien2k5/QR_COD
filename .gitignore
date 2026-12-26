@@ -3,8 +3,15 @@
 *.jpeg
 *.png
 *.webp
+*.bmp
+*.gif
+*.heic
+*.heif
 *.csv
 qr-cod-backup-*.json
 *.log
+.env
+.env.*
+node_modules/
 .DS_Store
 Thumbs.db

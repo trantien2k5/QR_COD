@@ -1,0 +1,721 @@
+/* View-Specific Styles: Orders (Wallet Hero, Order Cards), Scan Log, Summary Ring, Settings Storage */
+
+/* ---------- Hero Wallet Card (Tab 1: Đơn COD — tối giản, sang trọng) ---------- */
+.wallet-hero {
+  background: var(--hero-gradient);
+  border-radius: 24px;
+  padding: 22px 22px 20px;
+  color: #FFFFFF;
+  box-shadow: var(--hero-shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hero-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.72);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hero-count-pill {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.16);
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-speed-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.16);
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-amount {
+  margin: 6px 0 0;
+  font-size: 40px;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-stats-wrap {
+  margin-top: 18px;
+}
+
+.hero-kpi-val {
+  font-size: 19px;
+  font-weight: 700;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.hero-kpi-sub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.72);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-progress-wrap {
+  margin-bottom: 14px;
+}
+
+.hero-progress-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+  display: flex;
+}
+
+.hero-progress-meta {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.78);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.18);
+}
+
+.hero-kpi {
+  min-width: 0;
+}
+
+.hero-kpi-label {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.70);
+  margin-bottom: 2px;
+}
+
+.hero-kpi-val {
+  font-size: 14px;
+  font-weight: 700;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-kpi-val.warn { color: #FFD60A; }
+.hero-kpi-val.done { color: #67F08B; }
+
+/* ---------- Primary Upload Action Row ---------- */
+.import-actions {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+}
+
+.upload-hero-btn {
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--ios-blue);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px -4px rgba(0, 122, 255, 0.42);
+  transition: transform 0.16s var(--spring), opacity 0.16s ease;
+}
+
+.upload-hero-btn:active {
+  transform: scale(0.972);
+  opacity: 0.88;
+}
+
+.paste-secondary-btn {
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--bg-grouped-secondary);
+  color: var(--label-primary);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: var(--shadow-card), 0 0 0 0.5px var(--separator) inset;
+  transition: transform 0.16s var(--spring), background-color 0.16s ease;
+}
+
+.paste-secondary-btn:active {
+  transform: scale(0.96);
+  background: var(--bg-fill-tertiary);
+}
+
+/* ---------- Import Progress Card ---------- */
+.import-progress-card {
+  margin-top: 12px;
+  background: var(--bg-grouped-secondary);
+  border-radius: var(--r-lg);
+  padding: 13px 15px;
+  box-shadow: var(--shadow-card);
+}
+
+.import-progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--label-primary);
+}
+
+.import-progress-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Alert Margin ---------- */
+.stack-gap-12 {
+  margin-top: 12px;
+}
+
+/* ---------- Loop Control Panel ---------- */
+.loop-card {
+  margin-top: 14px;
+  background: var(--bg-grouped-secondary);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.loop-card-top {
+  padding: 12px 14px;
+}
+
+/* ---------- Filter & Search Toolbar ---------- */
+.orders-toolbar {
+  margin-top: 18px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---------- Order List & Cards (iOS Wallet / Reminders style) ---------- */
+.order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.order-card {
+  background: var(--bg-grouped-secondary);
+  border-radius: 18px;
+  padding: 14px 15px;
+  box-shadow: var(--shadow-card);
+  position: relative;
+  content-visibility: auto;
+  contain: layout style;
+  contain-intrinsic-size: auto 156px;
+  transition: transform 0.14s var(--spring), opacity 0.18s ease;
+}
+
+.order-card.is-next {
+  box-shadow: 0 0 0 1.5px var(--ios-teal), 0 8px 20px -10px rgba(0, 107, 104, 0.35);
+}
+
+.order-card.is-issue {
+  box-shadow: 0 0 0 1.5px var(--ios-orange);
+}
+
+.order-card.is-done {
+  opacity: 0.78;
+}
+
+.order-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.bank-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 3px 8px -3px rgba(0, 0, 0, 0.25);
+}
+
+.order-title-col {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.order-bank-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.order-bank-name {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--label-primary);
+}
+
+.order-seq {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--label-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.order-sub-line {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--label-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.order-amount-col {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.order-amount {
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--label-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.order-card.is-done .order-amount {
+  color: var(--ios-green-text);
+}
+
+.order-card.is-issue .order-amount {
+  color: var(--ios-orange-text);
+}
+
+.order-meta-badges {
+  margin-top: 9px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.order-details {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 0.5px solid var(--separator);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--label-secondary);
+}
+
+.order-detail-line {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.order-detail-key {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--label-tertiary);
+  flex-shrink: 0;
+  min-width: 34px;
+}
+
+.order-detail-val {
+  color: var(--label-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.order-issue-note {
+  margin-top: 9px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--ios-orange-soft);
+  color: var(--ios-orange-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.order-actions {
+  margin-top: 11px;
+  display: grid;
+  grid-template-columns: 1.55fr 0.9fr 0.95fr 0.85fr;
+  gap: 7px;
+}
+
+.order-actions.done-actions {
+  grid-template-columns: 1fr 1fr auto;
+}
+
+.order-delete-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--label-tertiary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: 2px;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s var(--spring);
+}
+
+.order-delete-btn:active {
+  background: var(--ios-red-soft);
+  color: var(--ios-red);
+  transform: scale(0.88);
+}
+
+@media (hover: hover) {
+  .order-delete-btn:hover {
+    background: var(--ios-red-soft);
+    color: var(--ios-red);
+  }
+}
+
+.orders-bulk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.danger-text {
+  color: var(--ios-red) !important;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 2px 4px;
+}
+
+#autoCountdownBar {
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(1);
+  will-change: transform;
+}
+
+#importProgressFill {
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.load-more-btn {
+  margin-top: 6px;
+}
+
+/* ---------- Scan Log View (Tab 2) ---------- */
+.log-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.mini-stat {
+  background: var(--bg-grouped-secondary);
+  border-radius: 14px;
+  padding: 11px 10px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+
+.mini-stat-num {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-stat-num.green { color: var(--ios-green-text); }
+.mini-stat-num.orange { color: var(--ios-orange-text); }
+.mini-stat-num.red { color: var(--ios-red-text); }
+
+.mini-stat-label {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--label-secondary);
+}
+
+.log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.log-item {
+  position: relative;
+  padding: 12px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 62px;
+}
+
+.log-item + .log-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 15px;
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.log-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.log-item-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.log-time {
+  font-size: 11.5px;
+  color: var(--label-tertiary);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.log-detail {
+  font-size: 13.5px;
+  color: var(--label-primary);
+  line-height: 1.38;
+}
+
+.log-snippet {
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  color: var(--label-secondary);
+  word-break: break-all;
+}
+
+/* ---------- Summary Report View (Tab 3) ---------- */
+.summary-hero-card {
+  background: var(--bg-grouped-secondary);
+  border-radius: 22px;
+  padding: 20px 18px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.ring-chart-wrap {
+  position: relative;
+  width: 116px;
+  height: 116px;
+  flex-shrink: 0;
+}
+
+.ring-chart-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-pct {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ring-sub {
+  font-size: 11px;
+  color: var(--label-secondary);
+  font-weight: 500;
+}
+
+.summary-legend {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.legend-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--label-secondary);
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-val {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--label-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.report-row-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.report-row-amt {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ios-orange-text);
+}
+
+.summary-action-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.summary-action-grid.has-two {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* ---------- Settings Storage Card (Tab 4) ---------- */
+.storage-card {
+  padding: 15px 16px;
+}
+
+.storage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.storage-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--label-primary);
+}
+
+.storage-sub {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--label-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.storage-meta-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 0.5px solid var(--separator);
+}
+
+.storage-metric {
+  text-align: center;
+}
+
+.storage-metric-val {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.storage-metric-lbl {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--label-secondary);
+}
+
+.app-version-footer {
+  margin-top: 26px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--label-tertiary);
+  line-height: 1.5;
+}

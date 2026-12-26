@@ -1,10 +1,18 @@
 {
   "name": "QR COD → BIDV",
   "short_name": "QR COD",
-  "description": "Gom mã VietQR nộp COD, kiểm tổng tiền và mở nhanh BIDV SmartBanking",
+  "description": "Gom mã QR nộp COD từ ảnh tải về và mở nhanh BIDV SmartBanking",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f3f6fb",
-  "theme_color": "#005a5a",
-  "lang": "vi"
+  "background_color": "#f2f2f7",
+  "theme_color": "#f2f2f7",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

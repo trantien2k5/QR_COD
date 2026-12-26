@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="180" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A7C78"/>
+      <stop offset="100%" stop-color="#004D52"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="90" y1="0" x2="90" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="180" height="180" rx="40" fill="url(#bg)"/>
+  <rect width="180" height="180" rx="40" fill="url(#glow)"/>
+  <!-- Stylized QR frame -->
+  <rect x="38" y="38" width="42" height="42" rx="10" stroke="#FFFFFF" stroke-width="9"/>
+  <rect x="52" y="52" width="14" height="14" rx="4" fill="#FFFFFF"/>
+  <rect x="100" y="38" width="42" height="42" rx="10" stroke="#FFFFFF" stroke-width="9"/>
+  <rect x="114" y="52" width="14" height="14" rx="4" fill="#FFFFFF"/>
+  <rect x="38" y="100" width="42" height="42" rx="10" stroke="#FFFFFF" stroke-width="9"/>
+  <rect x="52" y="114" width="14" height="14" rx="4" fill="#FFFFFF"/>
+  <!-- Payment check / sparkle cluster -->
+  <rect x="100" y="100" width="16" height="16" rx="4" fill="#FFC845"/>
+  <rect x="126" y="100" width="16" height="16" rx="4" fill="#FFFFFF"/>
+  <rect x="100" y="126" width="16" height="16" rx="4" fill="#FFFFFF"/>
+  <rect x="126" y="126" width="16" height="16" rx="4" fill="#FFC845"/>
+</svg>

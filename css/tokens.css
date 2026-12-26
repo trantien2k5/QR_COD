@@ -1,0 +1,202 @@
+/* iOS 18 Design System Tokens — Light & Dark (OLED) */
+
+:root {
+  color-scheme: light;
+
+  /* System Backgrounds */
+  --bg-grouped: #F2F2F7;
+  --bg-grouped-secondary: #FFFFFF;
+  --bg-grouped-tertiary: #F2F2F7;
+  --bg-elevated: #FFFFFF;
+  --bg-fill: rgba(120, 120, 128, 0.20);
+  --bg-fill-secondary: rgba(120, 120, 128, 0.16);
+  --bg-fill-tertiary: rgba(118, 118, 128, 0.12);
+  --bg-fill-quaternary: rgba(116, 116, 128, 0.08);
+
+  /* Materials (Translucent Frosted Glass) */
+  --material-bar: rgba(249, 249, 251, 0.78);
+  --material-bar-border: rgba(60, 60, 67, 0.18);
+  --material-card: rgba(255, 255, 255, 0.86);
+  --material-pill: #FFFFFF;
+  --material-backdrop: rgba(0, 0, 0, 0.38);
+
+  /* Labels */
+  --label-primary: #000000;
+  --label-secondary: rgba(60, 60, 67, 0.62);
+  --label-tertiary: rgba(60, 60, 67, 0.34);
+  --label-quaternary: rgba(60, 60, 67, 0.18);
+
+  /* Separators */
+  --separator: rgba(60, 60, 67, 0.22);
+  --separator-opaque: #C6C6C8;
+
+  /* iOS System Accent Colors */
+  --ios-blue: #007AFF;
+  --ios-blue-soft: rgba(0, 122, 255, 0.12);
+  --ios-green: #34C759;
+  --ios-green-soft: rgba(52, 199, 89, 0.14);
+  --ios-green-text: #1B7E35;
+  --ios-orange: #FF9500;
+  --ios-orange-soft: rgba(255, 149, 0, 0.15);
+  --ios-orange-text: #B25E00;
+  --ios-red: #FF3B30;
+  --ios-red-soft: rgba(255, 59, 48, 0.13);
+  --ios-red-text: #C92A21;
+  --ios-indigo: #5856D6;
+  --ios-teal: #006B68;
+  --ios-teal-light: #0A847E;
+  --ios-teal-soft: rgba(0, 107, 104, 0.12);
+  --ios-gray: #8E8E93;
+  --ios-gray-2: #AEAEB2;
+  --ios-gray-3: #C7C7CC;
+  --ios-gray-5: #E5E5EA;
+  --ios-gray-6: #F2F2F7;
+
+  /* Hero Gradient (iOS Wallet card feel) */
+  --hero-gradient: linear-gradient(145deg, #0D7B74 0%, #075359 54%, #063442 100%);
+  --hero-shadow: 0 16px 32px -14px rgba(6, 62, 71, 0.42), 0 0 0 0.5px rgba(255, 255, 255, 0.18) inset;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Radii (continuous squircle feel) */
+  --r-xs: 8px;
+  --r-sm: 10px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-2xl: 28px;
+  --r-pill: 9999px;
+
+  /* Elevation & Shadows */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.03);
+  --shadow-pill: 0 3px 8px rgba(0, 0, 0, 0.10), 0 3px 1px rgba(0, 0, 0, 0.04);
+  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.18);
+
+  /* Layout metrics */
+  --nav-height: 44px;
+  --tabbar-height: 58px;
+  --app-max-w: 560px;
+
+  /* iOS Spring Timing */
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --spring-snappy: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  /* Safe areas */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+/* Auto Dark Mode */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg-grouped: #000000;
+    --bg-grouped-secondary: #1C1C1E;
+    --bg-grouped-tertiary: #2C2C2E;
+    --bg-elevated: #242426;
+    --bg-fill: rgba(120, 120, 128, 0.36);
+    --bg-fill-secondary: rgba(120, 120, 128, 0.32);
+    --bg-fill-tertiary: rgba(118, 118, 128, 0.24);
+    --bg-fill-quaternary: rgba(118, 118, 128, 0.18);
+
+    --material-bar: rgba(22, 22, 24, 0.80);
+    --material-bar-border: rgba(255, 255, 255, 0.11);
+    --material-card: rgba(28, 28, 30, 0.88);
+    --material-pill: #636366;
+    --material-backdrop: rgba(0, 0, 0, 0.62);
+
+    --label-primary: #FFFFFF;
+    --label-secondary: rgba(235, 235, 245, 0.62);
+    --label-tertiary: rgba(235, 235, 245, 0.32);
+    --label-quaternary: rgba(235, 235, 245, 0.16);
+
+    --separator: rgba(84, 84, 88, 0.52);
+    --separator-opaque: #38383A;
+
+    --ios-blue: #0A84FF;
+    --ios-blue-soft: rgba(10, 132, 255, 0.20);
+    --ios-green: #30D158;
+    --ios-green-soft: rgba(48, 209, 88, 0.18);
+    --ios-green-text: #4BE371;
+    --ios-orange: #FF9F0A;
+    --ios-orange-soft: rgba(255, 159, 10, 0.20);
+    --ios-orange-text: #FFB84D;
+    --ios-red: #FF453A;
+    --ios-red-soft: rgba(255, 69, 58, 0.20);
+    --ios-red-text: #FF6961;
+    --ios-indigo: #5E5CE6;
+    --ios-teal: #0F9D96;
+    --ios-teal-light: #19B5AC;
+    --ios-teal-soft: rgba(25, 181, 172, 0.18);
+    --ios-gray: #8E8E93;
+    --ios-gray-5: #2C2C2E;
+    --ios-gray-6: #1C1C1E;
+
+    --hero-gradient: linear-gradient(140deg, #0E706B 0%, #07444A 55%, #062531 100%);
+    --hero-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.72), 0 0 0 0.5px rgba(255, 255, 255, 0.10) inset;
+
+    --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+    --shadow-pill: 0 3px 8px rgba(0, 0, 0, 0.32);
+    --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.62), 0 0 0 0.5px rgba(255, 255, 255, 0.12) inset;
+    --shadow-sheet: 0 -10px 44px rgba(0, 0, 0, 0.60);
+  }
+}
+
+/* Explicit Dark Mode */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-grouped: #000000;
+  --bg-grouped-secondary: #1C1C1E;
+  --bg-grouped-tertiary: #2C2C2E;
+  --bg-elevated: #242426;
+  --bg-fill: rgba(120, 120, 128, 0.36);
+  --bg-fill-secondary: rgba(120, 120, 128, 0.32);
+  --bg-fill-tertiary: rgba(118, 118, 128, 0.24);
+  --bg-fill-quaternary: rgba(118, 118, 128, 0.18);
+
+  --material-bar: rgba(22, 22, 24, 0.80);
+  --material-bar-border: rgba(255, 255, 255, 0.11);
+  --material-card: rgba(28, 28, 30, 0.88);
+  --material-pill: #636366;
+  --material-backdrop: rgba(0, 0, 0, 0.62);
+
+  --label-primary: #FFFFFF;
+  --label-secondary: rgba(235, 235, 245, 0.62);
+  --label-tertiary: rgba(235, 235, 245, 0.32);
+  --label-quaternary: rgba(235, 235, 245, 0.16);
+
+  --separator: rgba(84, 84, 88, 0.52);
+  --separator-opaque: #38383A;
+
+  --ios-blue: #0A84FF;
+  --ios-blue-soft: rgba(10, 132, 255, 0.20);
+  --ios-green: #30D158;
+  --ios-green-soft: rgba(48, 209, 88, 0.18);
+  --ios-green-text: #4BE371;
+  --ios-orange: #FF9F0A;
+  --ios-orange-soft: rgba(255, 159, 10, 0.20);
+  --ios-orange-text: #FFB84D;
+  --ios-red: #FF453A;
+  --ios-red-soft: rgba(255, 69, 58, 0.20);
+  --ios-red-text: #FF6961;
+  --ios-indigo: #5E5CE6;
+  --ios-teal: #0F9D96;
+  --ios-teal-light: #19B5AC;
+  --ios-teal-soft: rgba(25, 181, 172, 0.18);
+  --ios-gray: #8E8E93;
+  --ios-gray-5: #2C2C2E;
+  --ios-gray-6: #1C1C1E;
+
+  --hero-gradient: linear-gradient(140deg, #0E706B 0%, #07444A 55%, #062531 100%);
+  --hero-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.72), 0 0 0 0.5px rgba(255, 255, 255, 0.10) inset;
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --shadow-pill: 0 3px 8px rgba(0, 0, 0, 0.32);
+  --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.62), 0 0 0 0.5px rgba(255, 255, 255, 0.12) inset;
+  --shadow-sheet: 0 -10px 44px rgba(0, 0, 0, 0.60);
+}
