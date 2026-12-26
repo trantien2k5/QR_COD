@@ -132,11 +132,11 @@ export function getReturnUrl() {
   if (!origin || origin === "null" || origin.startsWith("file:")) {
     return "https://dl.vietqr.io/";
   }
-  const base =
-    window.location.hostname === "localhost"
-      ? origin.replace("://localhost", "://127.0.0.1")
-      : origin;
-  return `${base}/?returned=1`;
+  const target = new URL("./?returned=1", window.location.href);
+  if (target.hostname === "localhost") {
+    target.hostname = "127.0.0.1";
+  }
+  return target.href;
 }
 
 export function buildBankDeeplink(item, appId = null) {
