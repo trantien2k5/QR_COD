@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#005a5a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>QR COD → BIDV</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div>
+        <h1 class="app-title">QR COD → BIDV</h1>
+        <p class="app-subtitle">Vòng lặp khép kín · Chống trùng · Đối soát ca</p>
+      </div>
+      <div class="header-actions">
+        <button id="btnOpenSummary" class="icon-btn" title="Báo cáo ca">Báo cáo</button>
+        <button id="btnExport" class="icon-btn" title="Xuất file CSV / Excel">CSV</button>
+        <button id="btnClearMenu" class="icon-btn" title="Sao lưu & quản lý">⋮</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Thống kê 4 ô -->
+    <section class="summary-grid" aria-label="Thống kê COD">
+      <div class="stat-card stat-pending">
+        <div class="stat-label">Chờ nộp (<span id="pendingCount">0</span>)</div>
+        <div class="stat-value" id="pendingAmount">0 đ</div>
+      </div>
+      <div class="stat-card stat-issue">
+        <div class="stat-label">Cần xử lý (<span id="issueCount">0</span>)</div>
+        <div class="stat-value" id="issueAmount">0 đ</div>
+      </div>
+      <div class="stat-card stat-done">
+        <div class="stat-label">Đã nộp (<span id="doneCount">0</span>)</div>
+        <div class="stat-value" id="doneAmount">0 đ</div>
+      </div>
+      <div class="stat-card stat-total">
+        <div class="stat-label">Tổng (<span id="totalCount">0</span>)</div>
+        <div class="stat-value" id="totalAmount">0 đ</div>
+      </div>
+    </section>
+
+    <!-- Thanh tiến độ ca -->
+    <div id="shiftProgressWrap" class="shift-progress hidden">
+      <div class="shift-progress-top">
+        <span id="shiftProgressText">Tiến độ: 0/0 đơn (0%)</span>
+        <span id="shiftSpeedText" class="muted-sm"></span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill progress-done" id="shiftProgressDone"></div>
+        <div class="progress-fill progress-issue" id="shiftProgressIssue"></div>
+      </div>
+    </div>
+
+    <!-- Cảnh báo ảnh nạp bị lỗi (nếu có) -->
+    <button id="failedFilesBanner" class="alert-banner hidden" type="button">
+      <span>⚠️ Có <strong id="failedFilesCount">0</strong> ảnh QR đọc lỗi — bấm xem tên file để tải lại từ J&amp;T</span>
+      <span>›</span>
+    </button>
+
+    <!-- Nút nhập mã QR (ưu tiên Chọn nhiều ảnh theo quy trình thực tế) -->
+    <section class="action-row">
+      <label class="btn btn-primary btn-lg file-btn">
+        <span class="btn-icon">🖼️</span>
+        <span>Nạp ảnh QR</span>
+        <input id="imageInput" type="file" accept="image/*" multiple hidden />
+      </label>
+      <button id="btnOpenScanner" class="btn btn-secondary btn-lg">
+        <span class="btn-icon">📷</span>
+        <span>Quét cam</span>
+      </button>
+      <button id="btnOpenPaste" class="btn btn-outline btn-lg" title="Dán chuỗi QR">
+        <span class="btn-icon">📋</span>
+        <span>Dán</span>
+      </button>
+    </section>
+
+    <!-- Tiến trình xử lý ảnh -->
+    <div id="importProgress" class="progress-box hidden">
+      <div class="progress-text" id="importProgressText">Đang giải mã ảnh...</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="importProgressFill"></div>
+      </div>
+    </div>
+
+    <!-- Khối điều khiển Vòng lặp & Sắp xếp -->
+    <section id="loopPanel" class="loop-panel hidden">
+      <div class="loop-panel-row">
+        <button id="btnStartLoop" class="btn btn-bidv btn-lg flex-1">
+          ▶ Bắt đầu vòng lặp
+        </button>
+        <select id="sortSelect" class="sort-select" aria-label="Thứ tự thanh toán">
+          <option value="order">Thứ tự nạp</option>
+          <option value="asc">Tiền nhỏ → lớn</option>
+          <option value="desc">Tiền lớn → nhỏ</option>
+        </select>
+      </div>
+      <div class="loop-options">
+        <label class="toggle-row" for="autoNextToggle">
+          <input id="autoNextToggle" type="checkbox" />
+          <span><strong>Tự động tiếp sau 3 giây</strong> khi quay lại (tự chốt Đã nộp &amp; mở đơn kế)</span>
+        </label>
+      </div>
+      <p id="loopHintText" class="loop-hint">
+        Mỗi lần quay lại từ BIDV (nút Back hoặc "Quay lại App trước"), app tự bật bảng xác nhận 1 chạm để chuyển tiếp — hoặc bỏ qua lỗi không kẹt vòng lặp.
+      </p>
+    </section>
+
+    <!-- Nút mở Nhật ký mọi lượt quét -->
+    <button id="scanLogBar" class="log-bar hidden" type="button">
+      <span>📝 Nhật ký quét: <strong id="scanLogTotal">0</strong> lượt (<span id="scanLogBreakdown">0 mới · 0 trùng · 0 lỗi</span>)</span>
+      <span>Xem ›</span>
+    </button>
+
+    <!-- Bộ lọc và tìm kiếm -->
+    <section class="toolbar">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-filter="pending" role="tab">Chờ nộp</button>
+        <button class="tab" data-filter="issue" role="tab">Lỗi (<span id="tabIssueBadge">0</span>)</button>
+        <button class="tab" data-filter="done" role="tab">Đã nộp</button>
+        <button class="tab" data-filter="all" role="tab">Tất cả</button>
+      </div>
+      <input id="searchInput" type="search" class="search-input" placeholder="Tìm STK, số tiền, ngân hàng, nội dung, tên file ảnh..." />
+    </section>
+
+    <!-- Khi chưa có mã -->
+    <section id="emptyState" class="empty-state">
+      <div class="empty-icon">🧾</div>
+      <h2>Sẵn sàng cho ca cuối ngày</h2>
+      <p>Tải toàn bộ ảnh QR từ app <strong>J&amp;T Shipper</strong> về máy, sau đó bấm <strong>Nạp ảnh QR</strong> để chọn hết 1 lần.</p>
+      <ul class="tips-list">
+        <li>Tự lọc trùng (chống trả đúp) &amp; báo đúng <strong>tên file ảnh lỗi</strong> nếu mờ hoặc hỏng.</li>
+        <li><strong>Vòng lặp khép kín:</strong> mở thẳng BIDV điền sẵn, quay lại 1 chạm là xong &amp; tự chuyển đơn kế tiếp.</li>
+        <li>Tự lưu tiến độ trên máy — lỡ tắt Chrome hay hết hạn mức vẫn tiếp tục đúng đơn đang dở.</li>
+      </ul>
+    </section>
+
+    <!-- Danh sách đơn QR -->
+    <section id="qrList" class="qr-list" aria-live="polite"></section>
+  </main>
+
+  <!-- Thanh vòng lặp cố định ở đáy -->
+  <div id="nextBar" class="next-bar hidden">
+    <div class="next-bar-info">
+      <div class="next-bar-label" id="nextBarLabel">Đơn tiếp theo</div>
+      <div class="next-bar-detail" id="nextBarDetail">#1 · 0 đ</div>
+    </div>
+    <button id="btnPayNext" class="btn btn-bidv">Mở BIDV →</button>
+  </div>
+
+  <!-- Modal camera quét liên tục -->
+  <div id="scannerModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Quét QR liên tục">
+    <div class="scanner-shell">
+      <div class="scanner-top">
+        <div>
+          <div class="scanner-title">Quét QR liên tục</div>
+          <div class="scanner-sub">Đã nhận <strong id="scanSessionCount">0</strong> mã mới · tự lọc trùng</div>
+        </div>
+        <button id="btnCloseScanner" class="btn btn-light btn-sm">Xong</button>
+      </div>
+
+      <div class="video-wrap">
+        <video id="scannerVideo" autoplay playsinline muted></video>
+        <div class="scan-frame" aria-hidden="true"></div>
+        <div id="scanFeedback" class="scan-feedback hidden"></div>
+      </div>
+
+      <div class="scanner-bottom">
+        <button id="btnToggleTorch" class="btn btn-outline-light btn-sm hidden">Đèn flash</button>
+        <span id="scannerEngine" class="scanner-engine">Camera</span>
+        <button id="btnSwitchCamera" class="btn btn-outline-light btn-sm">Đổi cam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal dán chuỗi VietQR -->
+  <div id="pasteModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Dán mã QR">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h3>Dán chuỗi VietQR</h3>
+        <button id="btnClosePaste" class="close-btn" aria-label="Đóng">✕</button>
+      </div>
+      <p class="sheet-note">Mỗi dòng 1 chuỗi VietQR bắt đầu bằng <code>000201...</code></p>
+      <textarea id="pasteTextarea" rows="5" class="textarea" placeholder="00020101021238..."></textarea>
+      <div class="sheet-actions">
+        <button id="btnSubmitPaste" class="btn btn-primary btn-block">Giải mã &amp; Thêm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal chi tiết / sao chép tay -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Chi tiết đơn QR">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h3 id="detailTitle">Chi tiết mã QR</h3>
+        <button id="btnCloseDetail" class="close-btn" aria-label="Đóng">✕</button>
+      </div>
+      <div id="detailBody" class="detail-body"></div>
+      <div class="sheet-actions stack">
+        <button id="detailOpenBidv" class="btn btn-bidv btn-block">Mở BIDV SmartBanking (điền sẵn)</button>
+        <div class="two-col">
+          <button id="detailToggleDone" class="btn btn-success">✓ Đánh dấu xong</button>
+          <button id="detailMarkIssue" class="btn btn-warn">⚠ Báo lỗi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal xác nhận Vòng lặp khép kín (khi quay lại từ BIDV) -->
+  <div id="confirmReturnModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Xác nhận giao dịch">
+    <div class="sheet">
+      <div class="sheet-header">
+        <div>
+          <h3 id="confirmHeading">Đã chuyển xong chưa?</h3>
+          <div id="confirmMeta" class="confirm-meta"></div>
+        </div>
+        <button id="btnConfirmPause" class="btn btn-outline btn-sm">⏸ Dừng</button>
+      </div>
+
+      <div id="confirmReturnInfo" class="confirm-info"></div>
+
+      <div class="sheet-actions stack">
+        <div id="autoCountdownWrap" class="auto-countdown hidden">
+          <div class="auto-countdown-top">
+            <span id="autoCountdownText">Tự chốt Đã nộp &amp; sang đơn tiếp sau 3s...</span>
+            <button id="btnCancelAutoNext" class="btn-link" type="button">Hủy đếm ngược</button>
+          </div>
+          <div class="progress-track">
+            <div id="autoCountdownBar" class="progress-fill progress-done"></div>
+          </div>
+        </div>
+        <button id="btnConfirmPaidNext" class="btn btn-success btn-block btn-xl">
+          ✓ Đã chuyển → Đơn tiếp theo
+        </button>
+        <div class="two-col">
+          <button id="btnConfirmRetry" class="btn btn-bidv">↺ Mở lại BIDV</button>
+          <button id="btnToggleIssueBox" class="btn btn-warn">⚠ Lỗi / Bỏ qua</button>
+        </div>
+
+        <!-- Khung chọn nhanh lý do sự cố -->
+        <div id="confirmIssueBox" class="issue-box hidden">
+          <div class="issue-box-title">Chọn lý do để bỏ qua đơn này (không kẹt vòng lặp):</div>
+          <div id="issueChips" class="chip-grid"></div>
+          <input id="issueNoteInput" type="text" class="search-input" placeholder="Ghi chú thêm (tùy chọn)..." />
+          <div class="two-col">
+            <button id="btnSaveIssueNext" class="btn btn-warn">Lưu lỗi → Tiếp theo</button>
+            <button id="btnSaveIssuePause" class="btn btn-danger">Lưu lỗi &amp; Dừng</button>
+          </div>
+        </div>
+
+        <button id="btnConfirmCopy" class="btn btn-outline btn-block btn-sm">
+          📋 BIDV không tự điền? Chép tay STK / Tiền / ND
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal báo lỗi đơn lẻ (từ thẻ danh sách) -->
+  <div id="issueModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Ghi nhận lỗi đơn">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h3 id="issueModalTitle">Ghi nhận vấn đề</h3>
+        <button id="btnCloseIssueModal" class="close-btn" aria-label="Đóng">✕</button>
+      </div>
+      <div id="issueModalChips" class="chip-grid"></div>
+      <input id="issueModalNote" type="text" class="search-input" placeholder="Ghi chú thêm (tùy chọn)..." style="margin-top:8px;" />
+      <div class="sheet-actions stack">
+        <button id="btnIssueModalSave" class="btn btn-warn btn-block">Lưu vào mục Cần xử lý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Báo cáo tổng kết ca -->
+  <div id="summaryModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Báo cáo tổng kết ca">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h3>📊 Báo cáo tổng kết ca</h3>
+        <button id="btnCloseSummary" class="close-btn" aria-label="Đóng">✕</button>
+      </div>
+      <div id="summaryBody" class="summary-body"></div>
+      <div class="sheet-actions stack">
+        <button id="btnRetryAllIssues" class="btn btn-bidv btn-block hidden">↺ Đưa tất cả đơn lỗi về Chờ nộp</button>
+        <button id="btnSummaryExport" class="btn btn-primary btn-block">Xuất CSV đối soát cuối ca</button>
+        <button id="btnSummaryClose2" class="btn btn-outline btn-block">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Nhật ký quét (ghi nhận TẤT CẢ các lượt quét: mới / trùng / lỗi / không đọc được) -->
+  <div id="scanLogModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Nhật ký quét mã">
+    <div class="sheet sheet-tall">
+      <div class="sheet-header">
+        <div>
+          <h3>📝 Nhật ký quét mã</h3>
+          <div id="scanLogStatsLine" class="confirm-meta">0 lượt quét</div>
+        </div>
+        <button id="btnCloseScanLog" class="close-btn" aria-label="Đóng">✕</button>
+      </div>
+      <div class="tabs log-tabs" role="tablist">
+        <button class="tab log-tab active" data-log-filter="all" type="button">Tất cả</button>
+        <button class="tab log-tab" data-log-filter="added" type="button">Mới</button>
+        <button class="tab log-tab" data-log-filter="duplicate" type="button">Trùng</button>
+        <button class="tab log-tab" data-log-filter="failed" type="button">Lỗi / Ko đọc</button>
+      </div>
+      <div id="scanLogList" class="scan-log-list"></div>
+      <div class="sheet-actions two-col">
+        <button id="btnExportScanLog" class="btn btn-primary">Xuất nhật ký CSV</button>
+        <button id="btnClearScanLog" class="btn btn-outline">Xóa nhật ký</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal quản lý / sao lưu / xóa -->
+  <div id="clearModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Quản lý dữ liệu">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h3>Sao lưu &amp; Quản lý</h3>
+        <button id="btnCloseClear" class="close-btn" aria-label="Đóng">✕</button>
+      </div>
+      <div class="sheet-actions stack">
+        <button id="btnBackupJson" class="btn btn-secondary btn-block">Sao lưu JSON (lưu dự phòng)</button>
+        <label class="btn btn-outline btn-block file-btn">
+          Khôi phục từ file JSON
+          <input id="restoreJsonInput" type="file" accept="application/json,.json" hidden />
+        </label>
+        <hr class="sep" />
+        <button id="btnClearFailedFiles" class="btn btn-outline btn-block">Xóa danh sách ảnh đọc lỗi</button>
+        <button id="btnOpenScanLogFromMenu" class="btn btn-outline btn-block">Xem nhật ký quét</button>
+        <button id="btnClearDone" class="btn btn-secondary btn-block">Xóa các đơn ĐÃ nộp</button>
+        <button id="btnClearAll" class="btn btn-danger btn-block">Xóa TẤT CẢ (kết thúc ca)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast có nút Hoàn tác -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" class="toast-undo hidden" type="button">Hoàn tác</button>
+  </div>
+
+  <canvas id="decodeCanvas" hidden></canvas>
+  <script src="app.js"></script>
+</body>
+</html>

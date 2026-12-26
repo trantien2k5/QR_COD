@@ -1,0 +1,10 @@
+# Bỏ qua ảnh QR thật, file xuất đối soát và sao lưu dữ liệu cá nhân
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.csv
+qr-cod-backup-*.json
+*.log
+.DS_Store
+Thumbs.db
