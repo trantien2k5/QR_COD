@@ -1,8 +1,9 @@
 /* Render nội dung các Modal Sheets: Chi tiết đơn, Báo lỗi, Xác nhận vòng lặp */
 
 import { ISSUE_REASONS, getPaymentAppInfo } from "../config/constants.js";
+import { getDetailedStorageBreakdown } from "../core/db.js";
 import { state, getStats } from "../core/state.js";
-import { $, copyText, formatDuration, formatVND, makeEl } from "../core/utils.js";
+import { $, copyText, formatBytes, formatDuration, formatTime, formatVND, makeEl } from "../core/utils.js";
 import { openSheet } from "./sheets.js";
 import { showToast } from "./toast.js";
 
@@ -177,4 +178,79 @@ export function renderConfirmReturnSheet(it, idx, onStartCountdown, onCancelCoun
   } else {
     onCancelCountdown();
   }
+}
+
+/* -------------------- Sheet: Kiểm tra chi tiết bộ nhớ đang lưu gì -------------------- */
+export async function openStorageInspectorSheet() {
+  const body = $("storageInspectorBody");
+  body.innerHTML = "";
+  openSheet($("storageInspectorModal"));
+
+  const d = await getDetailedStorageBreakdown(state);
+  const subtitle = d.estimate.supported && d.estimate.quota > 0
+    ? `Đã dùng ${formatBytes(d.estimate.usage)} / ${formatBytes(d.estimate.quota)}`
+    : "Đang lưu cục bộ trên trình duyệt";
+  $("storageInspectorSubtitle").textContent = subtitle;
+
+  const addInfoRow = (grp, title, sub, trailing) => {
+    const row = makeEl("div", "ios-row");
+    const b = makeEl("div", "ios-row-body");
+    b.appendChild(makeEl("div", "ios-row-title semibold", title));
+    if (sub) b.appendChild(makeEl("div", "ios-row-subtitle", sub));
+    row.append(b, makeEl("div", "ios-row-trailing tabular", trailing));
+    grp.appendChild(row);
+  };
+
+  // Nhóm 1: Dữ liệu chính
+  const g1 = makeEl("div", "ios-group");
+  addInfoRow(g1, "Đơn COD", `${d.itemsCount} đơn (chỉ lưu chữ, không lưu ảnh nặng)`, formatBytes(d.itemsBytes));
+  addInfoRow(g1, "Nhật ký nạp", `${d.logCount} dòng (tự giữ tối đa 5.000 dòng)`, formatBytes(d.logBytes));
+  addInfoRow(g1, "Chỉ mục chống trùng", `${d.fileKeysCount} file đã nhớ`, formatBytes(d.fileKeysBytes));
+  addInfoRow(g1, "Danh sách ảnh lỗi", `${d.failedCount} tên file`, formatBytes(d.failedBytes));
+  addInfoRow(g1, "Bộ mã ngân hàng", `${d.banksCount} ngân hàng`, formatBytes(d.banksBytes));
+  addInfoRow(g1, "Cache chia sẻ tạm", d.shareTmpCount > 0 ? `${d.shareTmpCount} ảnh tạm chưa dọn` : "Trống (tự dọn sau khi đọc)", d.shareTmpCount > 0 ? "Cần dọn" : "0 B");
+  body.appendChild(g1);
+
+  // Nhóm 2: Thư mục đã nhớ
+  const hdr2 = makeEl("div", "ios-section-header", "Thư mục QR đã nhớ");
+  hdr2.style.marginTop = "16px";
+  body.appendChild(hdr2);
+  const g2 = makeEl("div", "ios-group");
+  addInfoRow(
+    g2,
+    d.savedDirName ? d.savedDirName : "Chưa nhớ thư mục nào",
+    d.savedDirName ? "Bấm Quét lại thư mục để nạp nhanh ảnh mới" : "Bấm Chọn thư mục để lưu lần đầu",
+    d.savedDirName ? "Đã lưu" : "—"
+  );
+  body.appendChild(g2);
+
+  // Nhóm 3: Xem nhanh 5 đơn gần nhất
+  if (state.items.length > 0) {
+    const hdr3 = makeEl("div", "ios-section-header", "5 đơn gần nhất trong bộ nhớ");
+    hdr3.style.marginTop = "16px";
+    body.appendChild(hdr3);
+    const g3 = makeEl("div", "ios-group");
+    const recent = [...state.items].slice(-5).reverse();
+    for (const it of recent) {
+      const idx = state.items.indexOf(it) + 1;
+      const statusTxt = it.status === "done" ? "Đã nộp" : it.status === "issue" ? "Lỗi" : "Chờ";
+      addInfoRow(g3, `#${idx} · ${it.bankName}`, `${it.account} · ${statusTxt}`, formatVND(it.amount));
+    }
+    body.appendChild(g3);
+  }
+
+  // Nhóm 4: Xem nhanh 3 dòng nhật ký gần nhất
+  if (state.scanLog.length > 0) {
+    const hdr4 = makeEl("div", "ios-section-header", "3 nhật ký gần nhất");
+    hdr4.style.marginTop = "16px";
+    body.appendChild(hdr4);
+    const g4 = makeEl("div", "ios-group");
+    for (const e of state.scanLog.slice(0, 3)) {
+      addInfoRow(g4, e.fileName || e.source, e.detail || e.outcome, formatTime(e.at));
+    }
+    body.appendChild(g4);
+  }
+
+  const forgetBtn = $("btnForgetSavedDir");
+  if (forgetBtn) forgetBtn.classList.toggle("hidden", !d.savedDirName);
 }

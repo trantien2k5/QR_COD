@@ -11,13 +11,13 @@
   <title>QR COD → BIDV</title>
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="manifest" href="./manifest.json?v=3.7" />
-  <link rel="stylesheet" href="./css/tokens.css?v=3.7" />
-  <link rel="stylesheet" href="./css/base.css?v=3.7" />
-  <link rel="stylesheet" href="./css/layout.css?v=3.7" />
-  <link rel="stylesheet" href="./css/components.css?v=3.7" />
-  <link rel="stylesheet" href="./css/sheets.css?v=3.7" />
-  <link rel="stylesheet" href="./css/views.css?v=3.7" />
+  <link rel="manifest" href="./manifest.json?v=3.8" />
+  <link rel="stylesheet" href="./css/tokens.css?v=3.8" />
+  <link rel="stylesheet" href="./css/base.css?v=3.8" />
+  <link rel="stylesheet" href="./css/layout.css?v=3.8" />
+  <link rel="stylesheet" href="./css/components.css?v=3.8" />
+  <link rel="stylesheet" href="./css/sheets.css?v=3.8" />
+  <link rel="stylesheet" href="./css/views.css?v=3.8" />
 </head>
 <body>
   <div class="app-shell">
@@ -89,21 +89,28 @@
 
         <!-- Primary Import Actions -->
         <section class="import-actions">
-          <label class="upload-hero-btn" for="folderInput">
+          <button id="btnSmartFolder" class="upload-hero-btn" type="button">
             <span id="iconFolderHero"></span>
-            <span>Chọn thư mục</span>
-            <input id="folderInput" type="file" webkitdirectory directory multiple accept="image/*" hidden />
-          </label>
+            <span id="smartFolderLabel">Chọn thư mục</span>
+          </button>
+          <input id="folderInput" type="file" webkitdirectory directory multiple accept="image/*" hidden />
           <label class="paste-secondary-btn" for="imageInput" title="Chọn nhiều ảnh">
             <span id="iconUploadHero"></span>
             <span>Ảnh</span>
             <input id="imageInput" type="file" accept="image/*" multiple hidden />
           </label>
-          <button id="btnOpenPaste" class="paste-secondary-btn" type="button" title="Dán mã">
+          <button id="btnOpenPaste" class="paste-secondary-btn" type="button" title="Dán mã hoặc ảnh">
             <span id="iconPasteBtn"></span>
             <span>Dán</span>
           </button>
         </section>
+
+        <!-- Nút quét lại nhanh thư mục đã nhớ (chỉ hiện khi đã lưu thư mục) -->
+        <button id="savedDirBar" class="ios-alert-banner stack-gap-12 hidden" style="background: var(--ios-blue-soft); color: var(--ios-blue);" type="button">
+          <span id="iconSavedDir"></span>
+          <span class="ios-alert-banner-body">Quét lại nhanh: <strong id="savedDirNameText"></strong> (chỉ lấy ảnh mới)</span>
+          <span id="iconSavedDirChevron" class="ios-chevron" style="color: var(--ios-blue);"></span>
+        </button>
 
         <!-- Import Progress Card -->
         <div id="importProgress" class="import-progress-card hidden">
@@ -361,6 +368,22 @@
                 <div class="storage-metric-lbl">Ảnh lỗi</div>
               </div>
             </div>
+          </div>
+          <div class="ios-group" style="margin-top: 10px;">
+            <button id="btnInspectStorage" class="ios-row has-icon is-interactive" type="button">
+              <span id="iconSetInspect" class="ios-row-icon indigo"></span>
+              <div class="ios-row-body">
+                <div class="ios-row-title">Xem bộ nhớ đang lưu gì</div>
+              </div>
+              <span class="ios-chevron" id="chevInspect"></span>
+            </button>
+            <button id="btnOptimizeStorage" class="ios-row has-icon is-interactive" type="button">
+              <span id="iconSetOptimize" class="ios-row-icon teal"></span>
+              <div class="ios-row-body">
+                <div class="ios-row-title">Dọn tối ưu bộ nhớ</div>
+                <div class="ios-row-subtitle">Xóa cache tạm &amp; cắt log quá 5.000 dòng</div>
+              </div>
+            </button>
           </div>
         </section>
 
@@ -666,6 +689,25 @@
     </div>
   </div>
 
+  <!-- Sheet: Kiểm tra chi tiết bộ nhớ đang lưu gì -->
+  <div id="storageInspectorModal" class="ios-modal hidden" role="dialog" aria-modal="true" aria-label="Chi tiết bộ nhớ">
+    <div class="ios-sheet">
+      <div class="ios-sheet-grabber"></div>
+      <div class="ios-sheet-header">
+        <div>
+          <h3 class="ios-sheet-title">Bộ nhớ đang lưu</h3>
+          <div id="storageInspectorSubtitle" class="ios-sheet-subtitle">Đang kiểm tra…</div>
+        </div>
+        <button id="btnCloseStorageInspector" class="ios-sheet-close" type="button" aria-label="Đóng"></button>
+      </div>
+      <div id="storageInspectorBody" class="ios-sheet-scroll"></div>
+      <div class="ios-sheet-actions">
+        <button id="btnInspectorOptimize" class="ios-btn ios-btn-teal ios-btn-block" type="button">Dọn tối ưu ngay</button>
+        <button id="btnForgetSavedDir" class="ios-btn ios-btn-secondary ios-btn-block ios-btn-sm hidden" style="height: 40px;" type="button">Quên thư mục đã nhớ</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Genuine iOS Action Sheet (replaces confirm()) -->
   <div id="actionSheet" class="ios-action-backdrop hidden" role="dialog" aria-modal="true">
     <div class="ios-action-stack">
@@ -690,6 +732,6 @@
   </div>
 
   <canvas id="decodeCanvas" hidden></canvas>
-  <script type="module" src="./js/app.js?v=3.7"></script>
+  <script type="module" src="./js/app.js?v=3.8"></script>
 </body>
 </html>

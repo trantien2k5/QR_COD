@@ -67,6 +67,17 @@ export function renderDashboard() {
     segIssueBadge.classList.toggle("zero", s.issueCount === 0);
   }
 
+  // Nút quét lại nhanh thư mục đã nhớ
+  const savedDirBar = $("savedDirBar");
+  if (savedDirBar) {
+    if (state.savedDirName) {
+      $("savedDirNameText").textContent = state.savedDirName;
+      savedDirBar.classList.remove("hidden");
+    } else {
+      savedDirBar.classList.add("hidden");
+    }
+  }
+
   // Failed uploaded files banner
   const failedBanner = $("failedFilesBanner");
   if (state.meta.failedFiles.length > 0) {

@@ -231,6 +231,113 @@ export async function clearAllStores() {
   await txDone(tx);
 }
 
+/* -------------------- Dọn tối ưu bộ nhớ & chống tràn -------------------- */
+
+export const MAX_SCAN_LOG_KEEP = 5000;
+export const SHARE_CACHE_NAME = "qr-cod-share-tmp-v1";
+
+export async function pruneScanLogToLimit(maxKeep = MAX_SCAN_LOG_KEEP) {
+  if (fallbackMode) return 0;
+  const all = await getAllScanLog();
+  if (all.length <= maxKeep) return 0;
+  const toDelete = all.slice(maxKeep);
+  const db = await openIDB();
+  const tx = db.transaction("scanLog", "readwrite");
+  const store = tx.objectStore("scanLog");
+  for (const row of toDelete) store.delete(row.id);
+  await txDone(tx);
+  return toDelete.length;
+}
+
+export async function clearShareTempCache() {
+  try {
+    if (!("caches" in window)) return 0;
+    const has = await caches.has(SHARE_CACHE_NAME);
+    if (!has) return 0;
+    const cache = await caches.open(SHARE_CACHE_NAME);
+    const keys = await cache.keys();
+    await caches.delete(SHARE_CACHE_NAME);
+    return keys.length;
+  } catch (_) {
+    return 0;
+  }
+}
+
+export async function consumeSharedFilesFromCache() {
+  try {
+    if (!("caches" in window)) return [];
+    const has = await caches.has(SHARE_CACHE_NAME);
+    if (!has) return [];
+    const cache = await caches.open(SHARE_CACHE_NAME);
+    const keys = await cache.keys();
+    const files = [];
+    for (const req of keys) {
+      const resp = await cache.match(req);
+      if (!resp) continue;
+      const blob = await resp.blob();
+      const rawName = resp.headers.get("X-File-Name") || "shared.jpg";
+      let name = "shared.jpg";
+      try { name = decodeURIComponent(rawName); } catch (_) {}
+      files.push(new File([blob], name, { type: blob.type || "image/jpeg", lastModified: Date.now() }));
+    }
+    // Dọn sạch ngay sau khi đọc vào RAM -> 0 byte rác!
+    await caches.delete(SHARE_CACHE_NAME);
+    return files;
+  } catch (_) {
+    return [];
+  }
+}
+
+/* -------------------- Lưu / Đọc DirectoryHandle (nhớ thư mục QR 1 chạm) -------------------- */
+
+export async function saveDirHandle(handle) {
+  await setMetaValue("savedDirHandle", handle || null);
+}
+
+export async function loadDirHandle() {
+  return await getMetaValue("savedDirHandle");
+}
+
+/* -------------------- Kiểm tra chi tiết bộ nhớ đang lưu gì -------------------- */
+
+function approxJsonBytes(obj) {
+  try {
+    return new Blob([JSON.stringify(obj ?? null)]).size;
+  } catch (_) {
+    return 0;
+  }
+}
+
+export async function getDetailedStorageBreakdown(stateRef) {
+  const est = await getStorageEstimate();
+  let shareTmpCount = 0;
+  try {
+    if ("caches" in window && (await caches.has(SHARE_CACHE_NAME))) {
+      const c = await caches.open(SHARE_CACHE_NAME);
+      shareTmpCount = (await c.keys()).length;
+    }
+  } catch (_) {}
+
+  const dirHandle = await loadDirHandle().catch(() => null);
+  const banksCache = await getMetaValue("banksCache").catch(() => null);
+
+  return {
+    estimate: est,
+    itemsCount: stateRef.items.length,
+    itemsBytes: approxJsonBytes(stateRef.items),
+    logCount: stateRef.scanLog.length,
+    logBytes: approxJsonBytes(stateRef.scanLog),
+    fileKeysCount: stateRef.meta.importedFileKeys ? Object.keys(stateRef.meta.importedFileKeys).length : 0,
+    fileKeysBytes: approxJsonBytes(stateRef.meta.importedFileKeys || {}),
+    failedCount: Array.isArray(stateRef.meta.failedFiles) ? stateRef.meta.failedFiles.length : 0,
+    failedBytes: approxJsonBytes(stateRef.meta.failedFiles || []),
+    banksCount: banksCache && typeof banksCache === "object" ? Object.keys(banksCache).length : 0,
+    banksBytes: approxJsonBytes(banksCache || {}),
+    shareTmpCount,
+    savedDirName: dirHandle && dirHandle.name ? dirHandle.name : "",
+  };
+}
+
 /* -------------------- Tự động migrate từ localStorage v1/v2 -------------------- */
 
 export async function migrateFromLocalStorageIfNeeded(normalizeItemFn) {

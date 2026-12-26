@@ -161,6 +161,12 @@ export async function decodeQRFromImageFile(file, canvas) {
   }
 }
 
+export function releaseDecodeCanvas(canvas) {
+  if (!canvas) return;
+  canvas.width = 0;
+  canvas.height = 0;
+}
+
 /* Đệ quy lấy toàn bộ file ảnh từ DataTransfer (hỗ trợ kéo thả cả thư mục trên desktop) */
 export async function extractFilesFromDataTransfer(dataTransfer) {
   const items = Array.from(dataTransfer?.items || []);

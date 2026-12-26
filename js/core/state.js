@@ -30,6 +30,7 @@ export const state = {
     persisted: false,
     supported: false,
   },
+  savedDirName: "",
 };
 
 // O(1) duplicate lookup indexes
@@ -146,7 +147,46 @@ export async function loadInitialState() {
   state.scanLog = Array.isArray(savedLog) ? savedLog : [];
   state.storage = storageEst;
 
+  // Tải tên thư mục QR đã nhớ (nếu có)
+  try {
+    const dirHandle = await db.loadDirHandle();
+    state.savedDirName = dirHandle && dirHandle.name ? dirHandle.name : "";
+  } catch (_) {
+    state.savedDirName = "";
+  }
+
   return mig;
+}
+
+export async function optimizeBrowserMemory() {
+  // 1. Cắt nhật ký quá 5.000 dòng để chống phình DB
+  const prunedLogs = await db.pruneScanLogToLimit(db.MAX_SCAN_LOG_KEEP);
+  if (prunedLogs > 0) {
+    state.scanLog.length = Math.min(state.scanLog.length, db.MAX_SCAN_LOG_KEEP);
+  }
+
+  // 2. Dọn fingerprint file mồ côi (giữ lại đúng file của bill còn tồn tại)
+  const validIds = new Set(state.items.map((it) => it.id));
+  const map = state.meta.importedFileKeys;
+  let prunedKeys = 0;
+  if (map && typeof map === "object") {
+    for (const [k, v] of Object.entries(map)) {
+      if (v !== "dup" && !validIds.has(v)) {
+        delete map[k];
+        prunedKeys++;
+      } else if (v === "dup" && validIds.size === 0) {
+        delete map[k];
+        prunedKeys++;
+      }
+    }
+    if (prunedKeys > 0) await saveMeta();
+  }
+
+  // 3. Dọn cache tạm Share Target (nếu sót lại)
+  const prunedCache = await db.clearShareTempCache();
+
+  await refreshStorageEstimate();
+  return { prunedLogs, prunedKeys, prunedCache };
 }
 
 export async function refreshStorageEstimate() {

@@ -2,10 +2,18 @@
 
 import { PAYMENT_APPS, getPaymentAppInfo } from "./config/constants.js";
 import {
+  saveDirHandle,
+  loadDirHandle,
+  consumeSharedFilesFromCache,
+  pruneScanLogToLimit,
+  MAX_SCAN_LOG_KEEP,
+} from "./core/db.js";
+import {
   state,
   loadInitialState,
   reloadStateFromDB,
   refreshStorageEstimate,
+  optimizeBrowserMemory,
   saveMeta,
   saveItem,
   saveItems,
@@ -27,7 +35,11 @@ import {
 import { $, feedbackBeep, formatVND } from "./core/utils.js";
 import { syncWakeLock } from "./core/wakeLock.js";
 import { parseVietQR, buildBidvDeeplink, refreshBanksIfOnline } from "./domain/vietqr.js";
-import { decodeQRFromImageFile, extractFilesFromDataTransfer } from "./domain/qrDecoder.js";
+import {
+  decodeQRFromImageFile,
+  extractFilesFromDataTransfer,
+  releaseDecodeCanvas,
+} from "./domain/qrDecoder.js";
 import { exportOrdersCSV, exportScanLogCSV, backupJSON, restoreJSONFile } from "./domain/exporter.js";
 import { icons } from "./ui/icons.js";
 import { initToast, showToast } from "./ui/toast.js";
@@ -41,7 +53,12 @@ import {
 import { renderDashboard } from "./ui/renderDashboard.js";
 import { renderOrders } from "./ui/renderOrders.js";
 import { renderScanLogView, renderSummaryView, renderSettingsView } from "./ui/renderViews.js";
-import { openDetailSheet, openIssueSheet, renderConfirmReturnSheet } from "./ui/renderModals.js";
+import {
+  openDetailSheet,
+  openIssueSheet,
+  renderConfirmReturnSheet,
+  openStorageInspectorSheet,
+} from "./ui/renderModals.js";
 
 let confirmDebounceTimer = null;
 let autoNextRaf = null;
@@ -124,8 +141,14 @@ function mountIcons() {
   const map = {
     iconNavAdd: icons.plus(19),
     iconFolderHero: icons.folder(20),
+    iconSavedDir: icons.folder(17),
+    iconSavedDirChevron: icons.chevronRight(16),
     iconUploadHero: icons.uploadPhoto(18),
     iconPasteBtn: icons.paste(18),
+    iconSetInspect: icons.database(16),
+    iconSetOptimize: icons.bolt(16),
+    chevInspect: icons.chevronRight(15),
+    btnCloseStorageInspector: icons.close(14),
     iconFailedBanner: icons.warning(18),
     iconFailedChevron: icons.chevronRight(16),
     iconSortChevron: icons.chevronDown(14),
@@ -459,8 +482,15 @@ async function handleImageFiles(files) {
 
   paintProgress(true, "");
   await flushBuffers();
+  // Tự cắt log quá 5.000 dòng để chống tràn bộ nhớ trình duyệt
+  if (state.scanLog.length > MAX_SCAN_LOG_KEEP) {
+    await pruneScanLogToLimit(MAX_SCAN_LOG_KEEP);
+    state.scanLog.length = MAX_SCAN_LOG_KEEP;
+  }
   await saveMeta();
   await refreshStorageEstimate();
+  // Giải phóng RAM của canvas giải mã ngay sau khi xong lô ảnh
+  releaseDecodeCanvas(canvas);
   notifyOtherTabs();
   renderAll();
 
@@ -481,6 +511,82 @@ async function handleImageFiles(files) {
   feedbackBeep(added > 0);
   const summary = `${added} mới · ${dups} trùng (bỏ qua) · ${failed} lỗi`;
   showToast(wasCancelled ? `Đã dừng (${doneCount}/${list.length}): ${summary}` : `Xong ${list.length} ảnh: ${summary}`);
+}
+
+/* -------------------- Nhớ thư mục QR 1 chạm (File System Access API) -------------------- */
+async function readImagesFromDirHandle(dirHandle) {
+  const files = [];
+  const walk = async (handle) => {
+    for await (const entry of handle.values()) {
+      if (entry.kind === "file") {
+        const f = await entry.getFile();
+        if (f && (f.type.startsWith("image/") || /\.(jpe?g|png|webp|bmp|gif|heic|heif)$/i.test(f.name))) {
+          files.push(f);
+        }
+      } else if (entry.kind === "directory") {
+        await walk(entry);
+      }
+    }
+  };
+  await walk(dirHandle);
+  return files;
+}
+
+async function pickAndRememberFolder() {
+  if (typeof window.showDirectoryPicker === "function") {
+    try {
+      const handle = await window.showDirectoryPicker({ mode: "read" });
+      await saveDirHandle(handle);
+      state.savedDirName = handle.name || "Thư mục QR";
+      renderDashboard();
+      const files = await readImagesFromDirHandle(handle);
+      await handleImageFiles(files);
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      // Fallback sang input webkitdirectory nếu trình duyệt chặn
+      $("folderInput").click();
+    }
+    return;
+  }
+  $("folderInput").click();
+}
+
+async function rescanRememberedFolder() {
+  if (typeof window.showDirectoryPicker !== "function") {
+    $("folderInput").click();
+    return;
+  }
+  try {
+    const handle = await loadDirHandle();
+    if (!handle) {
+      await pickAndRememberFolder();
+      return;
+    }
+    let perm = await handle.queryPermission({ mode: "read" });
+    if (perm !== "granted") {
+      perm = await handle.requestPermission({ mode: "read" });
+    }
+    if (perm !== "granted") {
+      showToast("Cần cấp quyền đọc lại thư mục.");
+      return;
+    }
+    const files = await readImagesFromDirHandle(handle);
+    await handleImageFiles(files);
+  } catch (_) {
+    await pickAndRememberFolder();
+  }
+}
+
+/* -------------------- Dọn tối ưu bộ nhớ -------------------- */
+async function runOptimizeMemory() {
+  const res = await optimizeBrowserMemory();
+  renderAll();
+  const total = res.prunedLogs + res.prunedKeys + res.prunedCache;
+  if (total > 0) {
+    showToast(`Đã dọn: ${res.prunedLogs} log cũ · ${res.prunedKeys} mục rác · ${res.prunedCache} cache tạm`);
+  } else {
+    showToast("Bộ nhớ đang rất sạch và tối ưu!");
+  }
 }
 
 /* -------------------- Delete Single Bill (with Undo) -------------------- */
@@ -781,12 +887,29 @@ function bindEvents() {
     tab.addEventListener("click", () => switchTab(tab.dataset.tab));
   });
 
-  // Folder & Image uploads (primary folder + multi-image + nav quick button)
+  // Folder & Image uploads (remembered folder 1-tap + multi-image + nav quick button)
+  $("btnSmartFolder").addEventListener("click", pickAndRememberFolder);
+  $("savedDirBar").addEventListener("click", rescanRememberedFolder);
   $("folderInput").addEventListener("change", (e) => handleImageFiles(e.target.files));
   $("imageInput").addEventListener("change", (e) => handleImageFiles(e.target.files));
   $("imageInputNav").addEventListener("change", (e) => handleImageFiles(e.target.files));
   $("btnCancelImport").addEventListener("click", () => {
     cancelImportRequested = true;
+  });
+
+  // Dán trực tiếp ẢNH QR từ Clipboard (Ctrl+V trên PC hoặc Paste trên mobile)
+  window.addEventListener("paste", (e) => {
+    const target = e.target;
+    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+    const items = Array.from(e.clipboardData?.items || []);
+    const imgFiles = items
+      .filter((it) => it.kind === "file" && it.type.startsWith("image/"))
+      .map((it) => it.getAsFile())
+      .filter(Boolean);
+    if (imgFiles.length > 0) {
+      e.preventDefault();
+      handleImageFiles(imgFiles);
+    }
   });
 
   // Drag & Drop support on desktop (hỗ trợ kéo thả cả THƯ MỤC ảnh!)
@@ -1036,6 +1159,22 @@ function bindEvents() {
     });
   });
 
+  // Storage Inspector & Memory Optimization
+  $("btnInspectStorage").addEventListener("click", openStorageInspectorSheet);
+  $("btnCloseStorageInspector").addEventListener("click", () => closeSheet($("storageInspectorModal")));
+  $("btnOptimizeStorage").addEventListener("click", runOptimizeMemory);
+  $("btnInspectorOptimize").addEventListener("click", async () => {
+    await runOptimizeMemory();
+    await openStorageInspectorSheet();
+  });
+  $("btnForgetSavedDir").addEventListener("click", async () => {
+    await saveDirHandle(null);
+    state.savedDirName = "";
+    renderDashboard();
+    await openStorageInspectorSheet();
+    showToast("Đã quên thư mục đã nhớ");
+  });
+
   // Cleanup buttons (with native iOS Action Sheet)
   $("btnClearScanLog").addEventListener("click", async () => {
     if (state.scanLog.length === 0) return;
@@ -1233,7 +1372,7 @@ function bindEvents() {
   });
 
   // Backdrop tap & swipe-down dismiss for regular sheets
-  [$("pasteModal"), $("issueModal"), $("detailModal")].forEach((m) => {
+  [$("pasteModal"), $("issueModal"), $("detailModal"), $("storageInspectorModal")].forEach((m) => {
     m.addEventListener("click", (e) => {
       if (e.target === m) {
         closeSheet(m, m === $("detailModal") || m === $("issueModal") ? afterCloseDeferred : undefined);
@@ -1293,6 +1432,25 @@ async function bootstrap() {
   }
 
   refreshBanksIfOnline(() => renderAll());
+
+  // Đăng ký Service Worker tối giản (hỗ trợ Chia sẻ trực tiếp ảnh trên Android PWA)
+  if ("serviceWorker" in navigator) {
+    const isSecure = window.location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(window.location.hostname);
+    if (isSecure) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  }
+
+  // Nếu mở từ menu Chia sẻ Android (?shared=N) -> đọc ảnh tạm, giải mã & xóa cache ngay!
+  if (window.location.search.includes("shared=")) {
+    try {
+      window.history.replaceState({}, "", window.location.pathname);
+    } catch (_) {}
+    const sharedFiles = await consumeSharedFilesFromCache();
+    if (sharedFiles.length > 0) {
+      await handleImageFiles(sharedFiles);
+    }
+  }
 
   if (window.location.search.includes("returned=1")) {
     try {
