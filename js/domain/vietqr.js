@@ -1,4 +1,4 @@
-/* VietQR / EMVCo parser, bank lookup & BIDV autofill deeplink builder */
+/* VietQR / EMVCo parser, bank lookup & multi-bank deeplink builder */
 
 import { BUILTIN_BANKS, VIETQR_BANKS_API } from "../config/constants.js";
 import { state, saveBanksCache, saveItems } from "../core/state.js";

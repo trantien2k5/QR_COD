@@ -34,7 +34,7 @@ export function exportOrdersCSV() {
 
   const csv = "\uFEFF" + [header, ...rows].map((r) => r.map(csvEscape).join(",")).join("\r\n");
   const stamp = new Date().toISOString().slice(0, 10);
-  downloadFile(csv, `qr-cod-bidv-${stamp}.csv`, "text/csv;charset=utf-8;");
+  downloadFile(csv, `qr-cod-${stamp}.csv`, "text/csv;charset=utf-8;");
   return { ok: true, message: "Đã xuất file CSV đối soát" };
 }
 

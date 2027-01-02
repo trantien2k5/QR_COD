@@ -1,39 +1,40 @@
-/* iOS Dynamic-style floating banner / toast với nút Hoàn tác */
+/* iOS Dynamic-style floating banner / toast với nút hành động linh hoạt (Hoàn tác / Chạy ngay) */
 
 import { $ } from "../core/utils.js";
 
 let toastTimer = null;
-let lastUndo = null;
+let lastAction = null;
 
 export function initToast() {
-  const undoBtn = $("toastUndo");
-  if (!undoBtn) return;
-  undoBtn.addEventListener("click", () => {
-    if (typeof lastUndo === "function") {
-      const fn = lastUndo;
-      lastUndo = null;
+  const actionBtn = $("toastUndo");
+  if (!actionBtn) return;
+  actionBtn.addEventListener("click", () => {
+    if (typeof lastAction === "function") {
+      const fn = lastAction;
+      lastAction = null;
       hideToast();
       fn();
     }
   });
 }
 
-export function showToast(msg, undoFn = null) {
+export function showToast(msg, actionFn = null, actionLabel = "Hoàn tác") {
   const toast = $("toast");
   const textEl = $("toastText");
-  const undoBtn = $("toastUndo");
-  if (!toast || !textEl || !undoBtn) return;
+  const actionBtn = $("toastUndo");
+  if (!toast || !textEl || !actionBtn) return;
 
   textEl.textContent = msg;
-  lastUndo = undoFn;
-  undoBtn.classList.toggle("hidden", typeof undoFn !== "function");
+  lastAction = actionFn;
+  actionBtn.textContent = actionLabel;
+  actionBtn.classList.toggle("hidden", typeof actionFn !== "function");
   toast.classList.remove("hidden");
 
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     hideToast();
-    lastUndo = null;
-  }, undoFn ? 4800 : 2800);
+    lastAction = null;
+  }, actionFn ? 5200 : 2600);
 }
 
 export function hideToast() {

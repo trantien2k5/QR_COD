@@ -1,9 +1,9 @@
-/* Render nội dung các Modal Sheets: Chi tiết đơn, Báo lỗi, Xác nhận vòng lặp */
+/* Render Modal Sheets đa ngân hàng: Chọn ngân hàng, Chi tiết đơn, Báo lỗi, Xác nhận vòng lặp tự động */
 
-import { ISSUE_REASONS, getPaymentAppInfo } from "../config/constants.js";
-import { getDetailedStorageBreakdown } from "../core/db.js";
+import { ISSUE_REASONS, PAYMENT_APPS, getPaymentAppInfo } from "../config/constants.js";
 import { state, getStats } from "../core/state.js";
-import { $, copyText, formatBytes, formatDuration, formatTime, formatVND, makeEl } from "../core/utils.js";
+import { $, bankInitials, copyText, formatDuration, formatVND, makeEl } from "../core/utils.js";
+import { icons } from "./icons.js";
 import { openSheet } from "./sheets.js";
 import { showToast } from "./toast.js";
 
@@ -19,6 +19,86 @@ export function renderChipGroup(container, selected, onPick, allowDeselect = fal
     });
     container.appendChild(btn);
   }
+}
+
+export function renderBankPickerList(query = "", onPickBank) {
+  const container = $("bankPickerList");
+  if (!container) return;
+  container.innerHTML = "";
+
+  const q = String(query || "").trim().toLowerCase();
+  const currentId = getPaymentAppInfo(state.meta.paymentApp).id;
+
+  const matched = PAYMENT_APPS.filter((a) => {
+    if (!q) return true;
+    return (
+      a.id.toLowerCase().includes(q) ||
+      a.shortName.toLowerCase().includes(q) ||
+      a.name.toLowerCase().includes(q)
+    );
+  });
+
+  if (matched.length === 0) {
+    const empty = makeEl("div", "ios-empty");
+    empty.style.padding = "28px 16px";
+    empty.appendChild(makeEl("p", "", "Không tìm thấy ngân hàng phù hợp."));
+    container.appendChild(empty);
+    return;
+  }
+
+  const autofillApps = matched.filter((a) => a.autofill);
+  const otherApps = matched.filter((a) => !a.autofill);
+
+  const appendGroup = (title, apps) => {
+    if (apps.length === 0) return;
+    container.appendChild(makeEl("div", "bank-picker-section-title", title));
+    const grp = makeEl("div", "ios-group");
+    for (const a of apps) {
+      const selected = a.id === currentId;
+      const row = makeEl("button", `ios-row is-interactive bank-picker-row${selected ? " is-selected" : ""}`);
+      row.type = "button";
+
+      const avatar = makeEl("span", "bank-row-avatar", bankInitials(a.shortName));
+      avatar.style.background = a.color || "#006B68";
+
+      const body = makeEl("div", "ios-row-body");
+      body.appendChild(makeEl("div", "ios-row-title semibold", a.name));
+      body.appendChild(
+        makeEl(
+          "div",
+          "ios-row-subtitle",
+          a.autofill ? "Hỗ trợ tự điền STK, số tiền & nội dung" : "Mở thẳng app ngân hàng qua VietQR"
+        )
+      );
+
+      const badge = makeEl("span", `ios-badge ${a.autofill ? "green" : "gray"}`, a.autofill ? "Tự điền" : "Mở app");
+      row.append(avatar, body, badge);
+
+      if (selected) {
+        const chk = makeEl("span", "bank-picker-check");
+        chk.innerHTML = icons.check(16);
+        row.appendChild(chk);
+      }
+
+      row.addEventListener("click", () => {
+        if (typeof onPickBank === "function") onPickBank(a);
+      });
+      grp.appendChild(row);
+    }
+    container.appendChild(grp);
+  };
+
+  appendGroup(`Tự động điền (${autofillApps.length})`, autofillApps);
+  appendGroup(`Mở qua VietQR (${otherApps.length})`, otherApps);
+}
+
+export function openBankPickerSheet(onPickBank) {
+  const input = $("bankSearchInput");
+  const clearBtn = $("btnClearBankSearch");
+  if (input) input.value = "";
+  if (clearBtn) clearBtn.classList.add("hidden");
+  renderBankPickerList("", onPickBank);
+  openSheet($("bankPickerModal"));
 }
 
 function addCopyRow(container, label, value, copyVal) {
@@ -50,14 +130,16 @@ export function openDetailSheet(id) {
   const idx = state.items.findIndex((x) => x.id === id);
   if (idx < 0) return;
   const it = state.items[idx];
+  const app = getPaymentAppInfo(state.meta.paymentApp);
   state.ui.activeDetailId = id;
 
-  $("detailTitle").textContent = `Đơn #${idx + 1} · ${it.bankName}`;
-  $("detailSubtitle").textContent = it.status === "done"
-    ? "Trạng thái: Đã nộp"
-    : it.status === "issue"
-      ? `Cần xử lý: ${it.issueReason}`
-      : "Trạng thái: Chờ nộp";
+  $("detailTitle").textContent = `#${idx + 1} · ${it.bankName}`;
+  $("detailSubtitle").textContent =
+    it.status === "done"
+      ? "Đã nộp"
+      : it.status === "issue"
+        ? `Lỗi: ${it.issueReason}`
+        : "Chờ nộp";
 
   const body = $("detailBody");
   body.innerHTML = "";
@@ -70,9 +152,8 @@ export function openDetailSheet(id) {
   if (it.sourceFile) addCopyRow(grp, "Ảnh gốc", it.sourceFile, it.sourceFile);
   body.appendChild(grp);
 
-  $("detailToggleDone").textContent = it.status === "done" ? "Mở lại về Chờ" : "Đánh dấu Đã nộp";
-  const bankInfo = getPaymentAppInfo(state.meta.paymentApp);
-  $("detailOpenBidv").textContent = `Mở ${bankInfo.name}`;
+  $("detailToggleDone").textContent = it.status === "done" ? "Về chờ" : "Đã nộp";
+  $("detailOpenBidv").textContent = `Mở ${app.name}`;
   openSheet($("detailModal"));
 }
 
@@ -83,7 +164,7 @@ export function openIssueSheet(id) {
   state.ui.activeIssueItemId = id;
   state.ui.selectedModalReason = it.issueReason || ISSUE_REASONS[0];
 
-  $("issueModalTitle").textContent = `Báo lỗi đơn #${idx + 1}`;
+  $("issueModalTitle").textContent = `Lỗi đơn #${idx + 1}`;
   $("issueModalSubtitle").textContent = `${it.bankName} · ${formatVND(it.amount)}`;
   $("issueModalNote").value = it.issueNote || "";
 
@@ -95,68 +176,86 @@ export function openIssueSheet(id) {
 
 export function renderConfirmReturnSheet(it, idx, onStartCountdown, onCancelCountdown) {
   const s = getStats();
+  const app = getPaymentAppInfo(state.meta.paymentApp);
   const processed = s.doneCount + s.issueCount;
-  const bankInfo = getPaymentAppInfo(state.meta.paymentApp);
   const isReadyToOpen = state.meta.awaitingOpened === false;
   const autoOpen = state.meta.autoOpenBank !== false;
 
+  const confirmBankLbl = $("confirmBankLabel");
+  if (confirmBankLbl) confirmBankLbl.textContent = app.shortName;
+
   if (isReadyToOpen) {
-    $("confirmHeading").textContent = `Đơn tiếp theo #${idx + 1}`;
+    $("confirmHeading").textContent = `Đơn tiếp #${idx + 1}`;
   } else {
     $("confirmHeading").textContent = state.meta.loopActive ? "Đã chuyển xong?" : "Xác nhận giao dịch";
   }
+
   if (state.meta.loopActive) {
     const elapsed = state.meta.loopStartedAt ? formatDuration(Date.now() - state.meta.loopStartedAt) : "00:00";
-    $("confirmMeta").textContent = `Tiến độ ${processed}/${s.totalCount} · Đơn #${idx + 1} · ${elapsed}`;
+    $("confirmMeta").textContent = `${processed}/${s.totalCount} xong · #${idx + 1} · ${elapsed}`;
   } else {
-    $("confirmMeta").textContent = `Đơn #${idx + 1} · ${isReadyToOpen ? "Sẵn sàng mở" : `Lần mở thứ ${it.attempts || 1}`}`;
+    $("confirmMeta").textContent = `Đơn #${idx + 1} · ${isReadyToOpen ? "Sẵn sàng" : `Lần ${it.attempts || 1}`}`;
   }
 
   const info = $("confirmReturnInfo");
   info.innerHTML = "";
   const card = makeEl("div", "confirm-card");
   card.appendChild(makeEl("div", "confirm-bank-pill", `#${idx + 1} · ${it.bankName}`));
-  card.appendChild(makeEl("div", "confirm-big-amount", it.amount > 0 ? formatVND(it.amount) : "Tự nhập số tiền"));
+
+  const amtEl = makeEl("div", "confirm-big-amount", it.amount > 0 ? formatVND(it.amount) : "Tự nhập tiền");
+  if (it.amount > 0) {
+    amtEl.style.cursor = "pointer";
+    amtEl.title = "Chạm để chép số tiền";
+    amtEl.addEventListener("click", async () => {
+      if (await copyText(String(it.amount))) showToast(`Đã chép ${formatVND(it.amount)}`);
+    });
+  }
+  card.appendChild(amtEl);
 
   const metaLines = makeEl("div", "confirm-meta-lines");
-  metaLines.appendChild(makeEl("div", "mono", `STK: ${it.account}`));
+  const stkChip = makeEl("button", "confirm-copy-chip mono", `STK: ${it.account}`);
+  stkChip.type = "button";
+  stkChip.addEventListener("click", async () => {
+    if (await copyText(it.account)) showToast(`Đã chép STK ${it.account}`);
+  });
+  metaLines.appendChild(stkChip);
   if (it.memo) metaLines.appendChild(makeEl("div", "", `ND: ${it.memo}`));
-  if (it.sourceFile) metaLines.appendChild(makeEl("div", "muted-sm", `Ảnh: ${it.sourceFile}`));
   card.appendChild(metaLines);
 
   const warns = makeEl("div", "confirm-warns");
   if (!it.crcValid) warns.appendChild(makeEl("span", "ios-badge red", "Cần kiểm tra mã"));
-  if (it.serviceCode === "QRIBFTTC") warns.appendChild(makeEl("span", "ios-badge orange", "Chuyển qua thẻ"));
-  if (it.amount <= 0) warns.appendChild(makeEl("span", "ios-badge orange", "Tự nhập số tiền"));
+  if (it.serviceCode === "QRIBFTTC") warns.appendChild(makeEl("span", "ios-badge orange", "Qua thẻ"));
+  if (it.amount <= 0) warns.appendChild(makeEl("span", "ios-badge orange", "Tự nhập tiền"));
+  if (!app.autofill) warns.appendChild(makeEl("span", "ios-badge gray", `${app.shortName} mở app (có thể cần dán tay)`));
   if (warns.children.length > 0) card.appendChild(warns);
 
   info.appendChild(card);
 
-  // Sync checkbox "Tự mở app" & select ngân hàng ngay trong sheet
   $("chkAutoOpenBank").checked = autoOpen;
-  $("autoOpenBankLabel").textContent = `Tự mở ${bankInfo.shortName}`;
-  $("confirmBankSelect").value = bankInfo.id;
+  const autoOpenLbl = $("confirmAutoOpenLabel");
+  if (autoOpenLbl) autoOpenLbl.textContent = `Tự mở ${app.shortName} đơn tiếp theo`;
 
   const remainingAfter = state.items.filter((x) => x.status === "pending" && x.id !== it.id).length;
   const btnLeft = $("btnConfirmRetry");
   const btnRight = $("btnConfirmPaidNext");
 
   if (isReadyToOpen) {
-    // Đã bấm Đã chuyển ở đơn trước khi bỏ tick tự mở -> đổi nút chính thành Mở app ngân hàng!
-    $("confirmGuideText").textContent = remainingAfter > 0
-      ? `Bấm Mở ${bankInfo.shortName} để thanh toán đơn #${idx + 1} (còn ${remainingAfter} đơn sau).`
-      : `Đơn cuối — bấm Mở ${bankInfo.shortName} để thanh toán.`;
+    $("confirmGuideText").textContent =
+      remainingAfter > 0
+        ? `Mở ${app.shortName} đơn #${idx + 1} (còn ${remainingAfter} đơn sau).`
+        : `Đơn cuối — mở ${app.shortName} để thanh toán.`;
     btnLeft.textContent = "Đã chuyển";
     btnLeft.className = "ios-btn ios-btn-tinted ios-btn-lg";
-    btnRight.textContent = `Mở ${bankInfo.shortName}`;
+    btnRight.textContent = `Mở ${app.shortName}`;
     btnRight.className = "ios-btn ios-btn-teal ios-btn-lg";
   } else {
-    $("confirmGuideText").textContent = remainingAfter > 0
-      ? (autoOpen
-          ? `Bấm Đã chuyển để tự mở ${bankInfo.shortName} đơn tiếp theo (còn ${remainingAfter} đơn).`
-          : `Bấm Đã chuyển để chuyển sang xem đơn tiếp theo (còn ${remainingAfter} đơn).`)
-      : "Đây là đơn cuối — bấm Đã chuyển để xem báo cáo ca.";
-    btnLeft.textContent = `Mở lại ${bankInfo.shortName}`;
+    $("confirmGuideText").textContent =
+      remainingAfter > 0
+        ? autoOpen
+          ? `Đã chuyển → mở ngay đơn tiếp (còn ${remainingAfter}).`
+          : `Đã chuyển → xem đơn tiếp (còn ${remainingAfter}).`
+        : "Đơn cuối — bấm Đã chuyển để hoàn tất ca.";
+    btnLeft.textContent = `Mở lại ${app.shortName}`;
     btnLeft.className = "ios-btn ios-btn-teal ios-btn-lg";
     btnRight.textContent = "Đã chuyển";
     btnRight.className = "ios-btn ios-btn-success ios-btn-lg";
@@ -168,7 +267,9 @@ export function renderConfirmReturnSheet(it, idx, onStartCountdown, onCancelCoun
   renderChipGroup(
     $("issueChips"),
     state.ui.selectedConfirmReason,
-    (r) => { state.ui.selectedConfirmReason = r; },
+    (r) => {
+      state.ui.selectedConfirmReason = r;
+    },
     true
   );
 
@@ -178,79 +279,4 @@ export function renderConfirmReturnSheet(it, idx, onStartCountdown, onCancelCoun
   } else {
     onCancelCountdown();
   }
-}
-
-/* -------------------- Sheet: Kiểm tra chi tiết bộ nhớ đang lưu gì -------------------- */
-export async function openStorageInspectorSheet() {
-  const body = $("storageInspectorBody");
-  body.innerHTML = "";
-  openSheet($("storageInspectorModal"));
-
-  const d = await getDetailedStorageBreakdown(state);
-  const subtitle = d.estimate.supported && d.estimate.quota > 0
-    ? `Đã dùng ${formatBytes(d.estimate.usage)} / ${formatBytes(d.estimate.quota)}`
-    : "Đang lưu cục bộ trên trình duyệt";
-  $("storageInspectorSubtitle").textContent = subtitle;
-
-  const addInfoRow = (grp, title, sub, trailing) => {
-    const row = makeEl("div", "ios-row");
-    const b = makeEl("div", "ios-row-body");
-    b.appendChild(makeEl("div", "ios-row-title semibold", title));
-    if (sub) b.appendChild(makeEl("div", "ios-row-subtitle", sub));
-    row.append(b, makeEl("div", "ios-row-trailing tabular", trailing));
-    grp.appendChild(row);
-  };
-
-  // Nhóm 1: Dữ liệu chính
-  const g1 = makeEl("div", "ios-group");
-  addInfoRow(g1, "Đơn COD", `${d.itemsCount} đơn (chỉ lưu chữ, không lưu ảnh nặng)`, formatBytes(d.itemsBytes));
-  addInfoRow(g1, "Nhật ký nạp", `${d.logCount} dòng (tự giữ tối đa 5.000 dòng)`, formatBytes(d.logBytes));
-  addInfoRow(g1, "Chỉ mục chống trùng", `${d.fileKeysCount} file đã nhớ`, formatBytes(d.fileKeysBytes));
-  addInfoRow(g1, "Danh sách ảnh lỗi", `${d.failedCount} tên file`, formatBytes(d.failedBytes));
-  addInfoRow(g1, "Bộ mã ngân hàng", `${d.banksCount} ngân hàng`, formatBytes(d.banksBytes));
-  addInfoRow(g1, "Cache chia sẻ tạm", d.shareTmpCount > 0 ? `${d.shareTmpCount} ảnh tạm chưa dọn` : "Trống (tự dọn sau khi đọc)", d.shareTmpCount > 0 ? "Cần dọn" : "0 B");
-  body.appendChild(g1);
-
-  // Nhóm 2: Thư mục đã nhớ
-  const hdr2 = makeEl("div", "ios-section-header", "Thư mục QR đã nhớ");
-  hdr2.style.marginTop = "16px";
-  body.appendChild(hdr2);
-  const g2 = makeEl("div", "ios-group");
-  addInfoRow(
-    g2,
-    d.savedDirName ? d.savedDirName : "Chưa nhớ thư mục nào",
-    d.savedDirName ? "Bấm Quét lại thư mục để nạp nhanh ảnh mới" : "Bấm Chọn thư mục để lưu lần đầu",
-    d.savedDirName ? "Đã lưu" : "—"
-  );
-  body.appendChild(g2);
-
-  // Nhóm 3: Xem nhanh 5 đơn gần nhất
-  if (state.items.length > 0) {
-    const hdr3 = makeEl("div", "ios-section-header", "5 đơn gần nhất trong bộ nhớ");
-    hdr3.style.marginTop = "16px";
-    body.appendChild(hdr3);
-    const g3 = makeEl("div", "ios-group");
-    const recent = [...state.items].slice(-5).reverse();
-    for (const it of recent) {
-      const idx = state.items.indexOf(it) + 1;
-      const statusTxt = it.status === "done" ? "Đã nộp" : it.status === "issue" ? "Lỗi" : "Chờ";
-      addInfoRow(g3, `#${idx} · ${it.bankName}`, `${it.account} · ${statusTxt}`, formatVND(it.amount));
-    }
-    body.appendChild(g3);
-  }
-
-  // Nhóm 4: Xem nhanh 3 dòng nhật ký gần nhất
-  if (state.scanLog.length > 0) {
-    const hdr4 = makeEl("div", "ios-section-header", "3 nhật ký gần nhất");
-    hdr4.style.marginTop = "16px";
-    body.appendChild(hdr4);
-    const g4 = makeEl("div", "ios-group");
-    for (const e of state.scanLog.slice(0, 3)) {
-      addInfoRow(g4, e.fileName || e.source, e.detail || e.outcome, formatTime(e.at));
-    }
-    body.appendChild(g4);
-  }
-
-  const forgetBtn = $("btnForgetSavedDir");
-  if (forgetBtn) forgetBtn.classList.toggle("hidden", !d.savedDirName);
 }

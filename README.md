@@ -1,58 +1,43 @@
-# QR COD → BIDV (Đa Ngân Hàng)
+# QR COD — Thanh Toán VietQR Đa Ngân Hàng
 
-Ứng dụng web tĩnh (PWA) phong cách **iOS 18** giúp gom mã VietQR nộp tiền COD từ ảnh chụp màn hình (J&T Express…), chống trùng lặp, mở thẳng app ngân hàng điền sẵn thông tin, và đối soát cuối ca.
+Ứng dụng web tĩnh (PWA) và app Android native (`APK`) phong cách **iOS 18** giúp gom mã VietQR nộp tiền COD từ ảnh chụp màn hình (J&T Express, Zalo…), chống trùng lặp, mở thẳng app ngân hàng theo chuẩn VietQR, và đối soát cuối ca.
 
-**Hoạt động độc lập 100%** trên trình duyệt — không cần backend, không cần máy tính chạy server, dữ liệu lưu cục bộ bằng **IndexedDB**.
+**Hoạt động độc lập 100%** — không cần backend, không cần máy tính chạy server, dữ liệu lưu cục bộ trên máy.
 
 ---
 
-## Link Deploy (GitHub Pages)
+## Link Deploy & Tải APK Android
 
-- **Link dự kiến sau khi đẩy repo tên `QR_COD`:**  
+- **Web App (GitHub Pages):**  
   https://trantien2k5.github.io/QR_COD/
-
-> *(Nếu bạn đặt tên repo GitHub khác `QR_COD`, hãy thay `QR_COD` trong đường dẫn trên bằng tên repo của bạn.)*
-
-### Cách deploy lên GitHub Pages (1 phút)
-
-1. Tạo một repository mới trên GitHub tên **`QR_COD`** (để **Public** nếu dùng gói miễn phí).
-2. Chạy 2 lệnh sau tại thư mục dự án:
-
-```powershell
-git remote add origin https://github.com/trantien2k5/QR_COD.git
-git push -u origin main
-```
-
-3. Trên GitHub vào **Settings → Pages → Build and deployment → Source**, chọn **GitHub Actions**.  
-   Workflow có sẵn trong [`.github/workflows/pages.yml`](./.github/workflows/pages.yml) sẽ tự động build & deploy mỗi khi bạn `git push`.
-
-> **Mẹo dùng trên điện thoại:** Mở link HTTPS trên Chrome (Android) hoặc Safari (iOS) → chọn **Thêm vào màn hình chính** để cài như app riêng. Trên Android sẽ dùng được thêm tính năng **Chia sẻ trực tiếp ảnh từ Thư viện → QR COD**.
+- **Tải APK Android (v6.0):**  
+  [Tải QR-COD.apk](./dist/QR-COD.apk) *(hoặc bấm nút **APK** trực tiếp ngay trên góc phải ứng dụng web)*
 
 ---
 
 ## Tính năng chính
 
+- **Chuyển đổi đầy đủ 34 app ngân hàng VietQR:**
+  - **5 ngân hàng tự điền thông tin (autofill):** **BIDV**, **MB Bank**, **VietinBank**, **ACB**, **OCB**.
+  - **29 app ngân hàng mở qua deeplink VietQR:** VCB, Techcombank, VPBank, TPBank, Agribank, HDBank, SHB, VIB, LPBank, SeABank, SCB, CAKE, Timo, Eximbank, NamABank, ABBank, Co-opBank, PVcomBank, Shinhan, Woori, KienlongBank, BaoVietBank, VietABank, NCB, ACB Biz, MBV, PublicBank, SaigonBank, CIMB.
+  - Có **hộp thoại tìm kiếm & đổi ngân hàng nhanh** ngay trên thanh tiêu đề, trong màn xác nhận vòng lặp, và trong Cài đặt.
+  - Giao diện Hero tự đổi màu theo ngân hàng đang chọn.
 - **Nạp ảnh QR nhanh (không cần camera):**
   - **Chọn thư mục ảnh** (hoặc kéo thả cả thư mục trên máy tính).
   - **Nhớ thư mục 1 chạm** (`showDirectoryPicker`) — các ca sau bấm 1 nút để tự quét lại ảnh mới.
-  - **Chia sẻ trực tiếp từ Thư viện / J&T** vào app trên Android (PWA `share_target` qua `sw.js`).
+  - **Chia sẻ trực tiếp từ Thư viện / Zalo / J&T** vào app trên Android (PWA `share_target` & Android `SEND`/`SEND_MULTIPLE`).
   - **Dán trực tiếp ảnh từ clipboard (`Ctrl+V`)** hoặc dán chuỗi VietQR.
 - **Chống trùng 2 lớp & Tối ưu 120Hz:**
-  - Bỏ qua tức thì file đã nạp và so khớp mã QR `O(1)` (không tạo bill trùng).
-  - Giải mã bằng native `BarcodeDetector` + fallback **Web Worker `jsQR`** (zero-copy, không giật luồng giao diện).
-  - Ghi **IndexedDB** theo lô, `content-visibility: auto`, phân trang 80 bill/lần.
-- **Thanh toán đa ngân hàng (30 app chuẩn VietQR):**
-  - Tự điền thông tin (autofill): **BIDV**, **MB**, **VietinBank**, **ACB**, **OCB**.
-  - Hỗ trợ thêm 25 ngân hàng khác (VCB, TCB, VPBank, TPBank, Agribank, HDBank, SHB, VIB…).
-  - Tùy chọn **Tự mở app ngân hàng** ngay trên nút `Đã chuyển` (tick = mở luôn đơn kế; bỏ tick = xem đơn kế trước rồi bấm `Mở <Ngân hàng>`).
-  - Nút **Lỗi / Bỏ qua** có xác nhận nhanh không bắt buộc chọn lý do.
+  - Bỏ qua tức thì file đã nạp và so khớp mã QR `O(1)`.
+  - Web: native `BarcodeDetector` + fallback **Web Worker `jsQR`**, lưu **IndexedDB** theo lô.
+  - Android APK: **ZXing** native đa luồng + **Handoff WebView** gọn + **Foreground Notification** điều khiển nhanh (`✓ Xong → Kế`, `Lỗi`, `Mở lại`).
+- **Tải APK trực tiếp trên Web:**
+  - Nút **APK** ngay trên thanh tiêu đề và mục **Ứng dụng Android → Tải file APK về máy** trong Cài đặt.
 - **Quản lý & Đối soát:**
-  - Giao diện **Sáng / Tối (OLED) / Tự động** chuẩn iOS 18, chống bôi đen nhầm khi thao tác nhanh.
-  - **Xóa từng bill** (có Hoàn tác 5 giây) hoặc xóa theo nhóm.
-  - **Đồng bộ đa tab** (`BroadcastChannel` + reload IndexedDB khi quay lại tab).
-  - **Báo cáo đối soát** với biểu đồ vòng SVG, danh sách đơn lỗi & ảnh đọc lỗi.
+  - Giao diện **Sáng / Tối (OLED) / Tự động**.
+  - **Xóa từng bill** (có Hoàn tác) hoặc xóa theo nhóm.
   - **Xuất CSV** (đơn hàng & nhật ký), **Sao lưu / Khôi phục JSON**.
-  - **Xem chi tiết bộ nhớ đang lưu gì** và nút **Dọn tối ưu bộ nhớ** chống tràn (tự cắt log > 5.000 dòng, tự xóa cache chia sẻ tạm).
+  - **Xem chi tiết & Dọn tối ưu bộ nhớ**.
 
 ---
 
@@ -60,30 +45,39 @@ git push -u origin main
 
 ```text
 QR_COD/
-├── index.html                  # Khung app iOS, Tab Bar & Modal Sheets
+├── index.html                  # Khung app web đơn màn hình & Modal Sheets
 ├── manifest.json               # PWA manifest + share_target
 ├── sw.js                       # Service Worker nhận ảnh chia sẻ Android
 ├── run.sh                      # Script chạy local (Linux/macOS/Termux)
 ├── .nojekyll                   # Tắt Jekyll trên GitHub Pages
 ├── .github/workflows/pages.yml # Tự động deploy GitHub Pages
 ├── assets/icons/icon.svg       # Icon ứng dụng
-├── css/                        # Design system iOS 18 (tokens, base, layout, components, sheets, views)
-└── js/
-    ├── app.js                  # Entry point & điều phối luồng chính
-    ├── config/constants.js     # Danh sách 30 app ngân hàng & hằng số
-    ├── core/                   # db.js (IndexedDB), state.js, utils.js, wakeLock.js
-    ├── domain/                 # vietqr.js, qrDecoder.js, qrWorker.js, exporter.js
-    └── ui/                     # icons.js, toast.js, sheets.js, render*.js
+├── css/                        # Design system iOS 18
+├── js/                         # Logic web (config, core, domain, ui)
+├── android/                    # Mã nguồn app Android native (Java + ZXing)
+│   └── build_apk.sh            # Script build ra dist/QR-COD.apk
+└── dist/
+    └── QR-COD.apk              # File cài đặt Android phát hành kèm web
 ```
 
 ---
 
-## Chạy thử trên máy tính (tùy chọn)
+## Build APK Android (tùy chọn)
 
-Không cần cài đặt thư viện hay build step:
+Cần `aapt2`, `javac`, `d8`, `apksigner`, `python3` và `~/android-sdk/android-34.jar`:
 
-```powershell
-python -m http.server 8080 --bind 0.0.0.0
+```bash
+bash android/build_apk.sh
+```
+
+File đầu ra sẽ nằm tại `dist/QR-COD.apk`.
+
+---
+
+## Chạy thử Web trên máy tính (tùy chọn)
+
+```bash
+python3 -m http.server 8080 --bind 0.0.0.0
 ```
 
 Sau đó mở `http://localhost:8080` (hoặc `http://<IP-LAN>:8080` trên điện thoại cùng Wi-Fi).
@@ -94,4 +88,4 @@ Sau đó mở `http://localhost:8080` (hoặc `http://<IP-LAN>:8080` trên đi�
 
 - App **không lưu mật khẩu / OTP** và **không cầm tiền** — mọi xác nhận chuyển khoản đều diễn ra trực tiếp trong app ngân hàng thật.
 - Trước khi bấm xác nhận chuyển trong app ngân hàng, luôn kiểm tra lại **tên người nhận và số tiền**.
-- File `.gitignore` đã tự chặn ảnh QR (`*.jpg`, `*.png`, `*.webp`…), file `.csv` và file sao lưu `qr-cod-backup-*.json` để tránh lộ dữ liệu thật lên Git.
+- File `.gitignore` đã tự chặn ảnh QR (`*.jpg`, `*.png` ngoài `android/res/`), file `.csv`, sao lưu JSON và keystore ký APK (`*.jks`, `*.keystore`).

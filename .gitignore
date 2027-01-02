@@ -15,3 +15,12 @@ qr-cod-backup-*.json
 node_modules/
 .DS_Store
 Thumbs.db
+
+# Cho phép icon ứng dụng Android
+!android/res/**/*.png
+
+# Bỏ qua build tạm và keystore ký APK
+android/build/
+*.idsig
+*.jks
+*.keystore

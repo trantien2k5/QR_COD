@@ -19,8 +19,6 @@
   z-index: 40;
   padding-top: var(--sat);
   background: var(--material-bar);
-  -webkit-backdrop-filter: saturate(180%) blur(18px);
-  backdrop-filter: saturate(180%) blur(18px);
   border-bottom: 0.5px solid var(--material-bar-border);
   opacity: 0;
   pointer-events: none;
@@ -154,10 +152,95 @@
   letter-spacing: -0.008em;
 }
 
+/* ---------- Single-Screen Minimal Header ---------- */
+.simple-header {
+  padding: calc(14px + var(--sat)) 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.simple-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.simple-title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--label-primary);
+  white-space: nowrap;
+}
+
+.simple-header-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.bank-switch-pill {
+  height: 32px;
+  padding: 0 10px 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--ios-teal-soft);
+  color: var(--ios-teal);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 112px;
+  white-space: nowrap;
+  transition: transform 0.16s var(--spring), opacity 0.16s ease;
+}
+
+.bank-switch-pill span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bank-switch-pill:active {
+  transform: scale(0.93);
+  opacity: 0.8;
+}
+
+.bank-switch-sm {
+  height: 28px;
+  font-size: 12px;
+  padding: 0 8px 0 10px;
+}
+
+.confirm-header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.apk-pill-btn {
+  text-decoration: none;
+  padding: 0 10px;
+  font-size: 12.5px;
+  gap: 4px;
+}
+
+.apk-pill-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
 /* ---------- Main Scroll Area ---------- */
 .app-main {
   flex: 1 1 auto;
-  padding: 0 16px calc(var(--tabbar-height) + var(--sab) + 92px);
+  padding: 0 16px calc(var(--sab) + 96px);
 }
 
 .tab-view {
@@ -169,17 +252,15 @@
   display: block;
 }
 
-/* ---------- Floating Active Loop Capsule (above Tab Bar) ---------- */
+/* ---------- Floating Active Loop Capsule (bottom dock, no tab bar) ---------- */
 .floating-loop-bar {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--tabbar-height) + var(--sab) + 12px);
+  bottom: calc(var(--sab) + 14px);
   transform: translate3d(-50%, 0, 0);
   width: min(calc(100% - 24px), calc(var(--app-max-w) - 24px));
   z-index: 45;
   background: var(--material-bar);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
   border: 0.5px solid var(--material-bar-border);
   box-shadow: var(--shadow-float);
   border-radius: 22px;
@@ -189,8 +270,7 @@
   justify-content: space-between;
   gap: 12px;
   contain: layout style;
-  will-change: transform, opacity;
-  transition: transform 0.28s var(--spring), opacity 0.22s ease;
+  transition: transform 0.24s var(--spring), opacity 0.18s ease;
 }
 
 .floating-loop-bar.hidden {

@@ -1,7 +1,7 @@
 {
-  "name": "QR COD → BIDV",
+  "name": "QR COD",
   "short_name": "QR COD",
-  "description": "Gom mã QR nộp COD từ ảnh tải về và mở nhanh BIDV SmartBanking",
+  "description": "Gom mã QR nộp COD từ ảnh và mở nhanh các app ngân hàng hỗ trợ VietQR",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

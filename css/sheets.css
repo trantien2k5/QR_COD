@@ -256,10 +256,32 @@
   border-left: 0.5px solid var(--separator);
 }
 
-.confirm-bank-picker .ios-select {
+.confirm-auto-bar {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-grouped-secondary);
+  box-shadow: var(--shadow-card);
+  justify-content: center;
+}
+
+.confirm-copy-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: var(--bg-fill-tertiary);
+  color: var(--label-primary);
   font-size: 13.5px;
   font-weight: 600;
-  max-width: 112px;
+  margin: 2px auto 0;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.confirm-copy-chip:active {
+  background: var(--ios-blue-soft);
+  color: var(--ios-blue);
 }
 
 /* Auto-next countdown */
@@ -384,8 +406,6 @@
 
 .ios-action-group {
   background: var(--material-bar);
-  -webkit-backdrop-filter: saturate(200%) blur(32px);
-  backdrop-filter: saturate(200%) blur(32px);
   border-radius: 16px;
   overflow: hidden;
   border: 0.5px solid var(--material-bar-border);

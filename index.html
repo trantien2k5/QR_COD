@@ -8,389 +8,328 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="QR COD" />
-  <title>QR COD → BIDV</title>
+  <title>QR COD</title>
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icons/icon.svg" />
-  <link rel="manifest" href="./manifest.json?v=3.8" />
-  <link rel="stylesheet" href="./css/tokens.css?v=3.8" />
-  <link rel="stylesheet" href="./css/base.css?v=3.8" />
-  <link rel="stylesheet" href="./css/layout.css?v=3.8" />
-  <link rel="stylesheet" href="./css/components.css?v=3.8" />
-  <link rel="stylesheet" href="./css/sheets.css?v=3.8" />
-  <link rel="stylesheet" href="./css/views.css?v=3.8" />
+  <link rel="manifest" href="./manifest.json?v=4.2" />
+  <link rel="stylesheet" href="./css/tokens.css?v=4.2" />
+  <link rel="stylesheet" href="./css/base.css?v=4.2" />
+  <link rel="stylesheet" href="./css/layout.css?v=4.2" />
+  <link rel="stylesheet" href="./css/components.css?v=4.2" />
+  <link rel="stylesheet" href="./css/sheets.css?v=4.2" />
+  <link rel="stylesheet" href="./css/views.css?v=4.2" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Compact Frosted Navigation Bar (chỉ hiện khi cuộn xuống) -->
-    <header id="iosNavbar" class="ios-navbar">
-      <div class="ios-navbar-inner">
-        <div class="ios-nav-left">
-          <div id="navLoopStatus" class="nav-status-pill hidden">
+  <div class="app-shell single-screen">
+    <!-- Main Single-Screen View -->
+    <main class="app-main">
+      <!-- Slim Top Header -->
+      <header class="simple-header">
+        <div class="simple-header-left">
+          <h1 class="simple-title">QR COD</h1>
+          <span id="navLoopStatus" class="nav-status-pill hidden">
             <span class="nav-status-dot"></span>
-            <span>Đang chạy</span>
+            <span>Tự động</span>
+          </span>
+        </div>
+        <div class="simple-header-right">
+          <button id="btnPickBank" class="bank-switch-pill" type="button" title="Đổi ngân hàng thanh toán">
+            <span id="btnPickBankLabel">BIDV</span>
+            <span id="iconBankChevron"></span>
+          </button>
+          <a id="btnNavApk" class="nav-pill-btn apk-pill-btn" href="./dist/QR-COD.apk" download="QR-COD.apk" title="Tải ứng dụng Android (APK)">
+            <span id="iconNavApk"></span>
+            <span>APK</span>
+          </a>
+          <button id="btnNavExport" class="nav-pill-btn hidden" type="button" title="Xuất CSV">CSV</button>
+          <button id="btnOpenSettings" class="nav-circle-btn nav-circle-lg" type="button" aria-label="Cài đặt &amp; báo cáo" title="Cài đặt &amp; báo cáo">
+            <span id="iconHeaderSettings"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Compact Hero Card + 1-Tap Start CTA -->
+      <section class="wallet-hero simple-hero" aria-label="Tổng quan COD">
+        <div class="hero-top">
+          <span id="heroBankLabel" class="hero-label">Cần nộp qua BIDV</span>
+          <span id="heroPendingCount" class="hero-count-pill hidden">0 đơn</span>
+          <span id="heroSpeedPill" class="hero-speed-pill hidden"></span>
+        </div>
+        <div id="heroPendingAmount" class="hero-amount">0 đ</div>
+
+        <div id="heroStatsWrap" class="hero-stats-wrap hidden">
+          <div class="hero-progress-wrap">
+            <div class="hero-progress-track">
+              <div id="heroProgressDone" class="ios-progress-fill white"></div>
+              <div id="heroProgressIssue" class="ios-progress-fill amber"></div>
+            </div>
+            <div class="hero-progress-meta">
+              <span id="heroProgressText">0/0 đã xử lý</span>
+              <span id="heroProgressPct">0%</span>
+            </div>
+          </div>
+          <div class="hero-inline-kpis">
+            <span><strong id="heroDoneVal" class="done">0</strong> xong</span>
+            <span>·</span>
+            <span><strong id="heroIssueVal" class="warn">0</strong> lỗi</span>
+            <span>·</span>
+            <span><strong id="heroTotalVal">0</strong> tổng</span>
           </div>
         </div>
-        <div id="navInlineTitle" class="ios-nav-title-inline">Đơn COD</div>
-        <div class="ios-nav-right">
-          <button id="btnNavExport" class="nav-pill-btn hidden" type="button" title="Xuất CSV">CSV</button>
-          <label class="nav-circle-btn" title="Thêm ảnh QR">
-            <span id="iconNavAdd"></span>
-            <input id="imageInputNav" type="file" accept="image/*" multiple hidden />
-          </label>
+
+        <button id="btnStartLoop" class="hero-start-btn hidden" type="button"></button>
+      </section>
+
+      <!-- Import Row (Kho ảnh QR) -->
+      <section class="import-actions simple-import">
+        <button id="btnSmartFolder" class="upload-hero-btn" type="button">
+          <span id="iconFolderHero"></span>
+          <span id="smartFolderLabel">Chọn kho ảnh</span>
+        </button>
+        <input id="folderInput" type="file" webkitdirectory directory multiple accept="image/*" hidden />
+        <button id="btnChangeFolder" class="paste-secondary-btn icon-only-btn hidden" type="button" title="Đổi thư mục khác" aria-label="Đổi thư mục khác">
+          <span id="iconChangeFolder"></span>
+        </button>
+        <label class="paste-secondary-btn" for="imageInput" title="Chọn nhiều ảnh">
+          <span id="iconUploadHero"></span>
+          <span>Ảnh</span>
+          <input id="imageInput" type="file" accept="image/*" multiple hidden />
+        </label>
+        <button id="btnOpenPaste" class="paste-secondary-btn" type="button" title="Dán mã QR">
+          <span id="iconPasteBtn"></span>
+          <span>Dán</span>
+        </button>
+      </section>
+
+      <!-- Import Progress Card -->
+      <div id="importProgress" class="import-progress-card hidden">
+        <div class="import-progress-top">
+          <span id="importProgressText" class="import-progress-name">Đang đọc ảnh…</span>
+          <span id="importProgressPct" class="tabular muted-sm">0%</span>
+          <button id="btnCancelImport" class="ios-btn ios-btn-danger ios-btn-xs" type="button">Dừng</button>
+        </div>
+        <div class="ios-progress-track">
+          <div id="importProgressFill" class="ios-progress-fill blue"></div>
         </div>
       </div>
-    </header>
 
-    <!-- Main Scrollable Content -->
-    <main class="app-main">
-      <!-- ==================== TAB 1: ĐƠN COD ==================== -->
-      <section id="view-orders" class="tab-view active" data-title="Đơn COD">
-        <div class="ios-large-title-wrap">
-          <h1 class="ios-large-title">Đơn COD</h1>
-        </div>
-
-        <!-- Wallet-style Hero Summary Card (tối giản, không lặp số 0) -->
-        <section class="wallet-hero" aria-label="Tổng quan COD">
-          <div class="hero-top">
-            <span class="hero-label">Cần nộp</span>
-            <span id="heroPendingCount" class="hero-count-pill hidden">0 đơn</span>
-            <span id="heroSpeedPill" class="hero-speed-pill hidden"></span>
-          </div>
-          <div id="heroPendingAmount" class="hero-amount">0 đ</div>
-
-          <div id="heroStatsWrap" class="hero-stats-wrap hidden">
-            <div class="hero-progress-wrap">
-              <div class="hero-progress-track">
-                <div id="heroProgressDone" class="ios-progress-fill white"></div>
-                <div id="heroProgressIssue" class="ios-progress-fill amber"></div>
-              </div>
-              <div class="hero-progress-meta">
-                <span id="heroProgressText">0/0 đơn</span>
-                <span id="heroProgressPct">0%</span>
-              </div>
-            </div>
-
-            <div class="hero-kpi-grid">
-              <div class="hero-kpi">
-                <div class="hero-kpi-label">Đã nộp</div>
-                <div id="heroDoneVal" class="hero-kpi-val done">0</div>
-              </div>
-              <div class="hero-kpi">
-                <div class="hero-kpi-label">Cần xử lý</div>
-                <div id="heroIssueVal" class="hero-kpi-val warn">0</div>
-              </div>
-              <div class="hero-kpi">
-                <div class="hero-kpi-label">Tổng ca</div>
-                <div id="heroTotalVal" class="hero-kpi-val">0</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Primary Import Actions -->
-        <section class="import-actions">
-          <button id="btnSmartFolder" class="upload-hero-btn" type="button">
-            <span id="iconFolderHero"></span>
-            <span id="smartFolderLabel">Chọn thư mục</span>
-          </button>
-          <input id="folderInput" type="file" webkitdirectory directory multiple accept="image/*" hidden />
-          <label class="paste-secondary-btn" for="imageInput" title="Chọn nhiều ảnh">
-            <span id="iconUploadHero"></span>
-            <span>Ảnh</span>
-            <input id="imageInput" type="file" accept="image/*" multiple hidden />
-          </label>
-          <button id="btnOpenPaste" class="paste-secondary-btn" type="button" title="Dán mã hoặc ảnh">
-            <span id="iconPasteBtn"></span>
-            <span>Dán</span>
-          </button>
-        </section>
-
-        <!-- Nút quét lại nhanh thư mục đã nhớ (chỉ hiện khi đã lưu thư mục) -->
-        <button id="savedDirBar" class="ios-alert-banner stack-gap-12 hidden" style="background: var(--ios-blue-soft); color: var(--ios-blue);" type="button">
-          <span id="iconSavedDir"></span>
-          <span class="ios-alert-banner-body">Quét lại nhanh: <strong id="savedDirNameText"></strong> (chỉ lấy ảnh mới)</span>
-          <span id="iconSavedDirChevron" class="ios-chevron" style="color: var(--ios-blue);"></span>
-        </button>
-
-        <!-- Import Progress Card -->
-        <div id="importProgress" class="import-progress-card hidden">
-          <div class="import-progress-top">
-            <span id="importProgressText" class="import-progress-name">Đang đọc ảnh…</span>
-            <span id="importProgressPct" class="tabular muted-sm">0%</span>
-            <button id="btnCancelImport" class="ios-btn ios-btn-danger ios-btn-xs" type="button">Dừng</button>
-          </div>
-          <div class="ios-progress-track">
-            <div id="importProgressFill" class="ios-progress-fill blue"></div>
-          </div>
-        </div>
-
-        <!-- Failed Files Banner -->
-        <button id="failedFilesBanner" class="ios-alert-banner stack-gap-12 hidden" type="button">
-          <span id="iconFailedBanner"></span>
-          <span class="ios-alert-banner-body">Có <strong id="failedFilesCount">0</strong> ảnh đọc lỗi — bấm xem tên file để tải lại từ J&amp;T</span>
-          <span id="iconFailedChevron" class="ios-chevron"></span>
-        </button>
-
-        <!-- Loop Control Card (iOS Inset Group) -->
-        <section id="loopCard" class="loop-card hidden">
-          <div class="loop-card-top">
-            <button id="btnStartLoop" class="ios-btn ios-btn-teal ios-btn-block ios-btn-lg" type="button">
-              Bắt đầu thanh toán
-            </button>
-          </div>
-          <div class="ios-row" style="border-top: 0.5px solid var(--separator);">
-            <div class="ios-row-body">
-              <div class="ios-row-title">Ngân hàng thanh toán</div>
-            </div>
-            <div class="ios-select-wrap">
-              <select id="loopBankSelect" class="ios-select" aria-label="Ngân hàng thanh toán"></select>
-              <span id="iconLoopBankChevron"></span>
-            </div>
-          </div>
-          <div class="ios-row">
-            <div class="ios-row-body">
-              <div class="ios-row-title">Tự động tiếp sau 3 giây</div>
-              <div class="ios-row-subtitle">Tự chốt Đã nộp khi quay lại app</div>
-            </div>
-            <label class="ios-switch" aria-label="Tự động tiếp sau 3 giây">
-              <input id="autoNextToggle" type="checkbox" />
-              <span class="ios-switch-track"></span>
-            </label>
-          </div>
-          <div class="ios-row">
-            <div class="ios-row-body">
-              <div class="ios-row-title">Thứ tự thanh toán</div>
-            </div>
-            <div class="ios-select-wrap">
-              <select id="sortSelect" class="ios-select" aria-label="Thứ tự thanh toán">
-                <option value="order">Thứ tự nạp</option>
-                <option value="asc">Tiền nhỏ → lớn</option>
-                <option value="desc">Tiền lớn → nhỏ</option>
-              </select>
-              <span id="iconSortChevron"></span>
-            </div>
-          </div>
-        </section>
-        <p id="loopHintText" class="ios-section-footer hidden"></p>
-
-        <!-- Segmented Control + Search Bar -->
-        <section id="ordersToolbar" class="orders-toolbar hidden">
-          <div id="ordersSegmented" class="ios-segmented" role="tablist">
-            <div class="ios-seg-indicator"></div>
-            <button class="ios-seg-btn active" data-filter="pending" role="tab" type="button">Chờ nộp</button>
-            <button class="ios-seg-btn" data-filter="issue" role="tab" type="button">
-              <span>Lỗi</span>
-              <span id="segIssueBadge" class="seg-count zero">0</span>
-            </button>
-            <button class="ios-seg-btn" data-filter="done" role="tab" type="button">Đã nộp</button>
-            <button class="ios-seg-btn" data-filter="all" role="tab" type="button">Tất cả</button>
-          </div>
-
-          <div class="ios-search">
-            <span id="iconSearchOrders" class="ios-search-icon"></span>
-            <input id="searchInput" type="search" placeholder="Tìm STK, số tiền, ngân hàng, ghi chú…" />
-            <button id="btnClearSearch" class="ios-search-clear hidden" type="button" aria-label="Xóa tìm kiếm"></button>
-          </div>
-
-          <div id="ordersBulkRow" class="orders-bulk-row hidden">
-            <span id="ordersCountLabel" class="muted-sm tabular">0 đơn</span>
-            <button id="btnQuickDeleteAll" class="ios-btn-plain danger-text" type="button">Xóa danh sách</button>
-          </div>
-        </section>
-
-        <!-- Empty State -->
-        <section id="emptyState" class="ios-empty stack-gap-12">
-          <div id="iconEmptyQr" class="ios-empty-icon"></div>
-          <h3>Chưa có đơn</h3>
-          <p>Chọn thư mục ảnh QR để bắt đầu.</p>
-        </section>
-
-        <!-- Order Cards -->
-        <section id="orderList" class="order-list" aria-live="polite"></section>
-      </section>
-
-      <!-- ==================== TAB 2: NHẬT KÝ ==================== -->
-      <section id="view-log" class="tab-view" data-title="Nhật ký">
-        <div class="ios-large-title-wrap">
-          <h1 class="ios-large-title">Nhật ký</h1>
-        </div>
-
-        <div id="logControlsWrap" class="hidden">
-          <div class="log-kpi-row">
-            <div class="mini-stat">
-              <div id="logStatTotal" class="mini-stat-num">0</div>
-              <div class="mini-stat-label">Tổng</div>
-            </div>
-            <div class="mini-stat">
-              <div id="logStatAdded" class="mini-stat-num green">0</div>
-              <div class="mini-stat-label">Mới</div>
-            </div>
-            <div class="mini-stat">
-              <div id="logStatDup" class="mini-stat-num orange">0</div>
-              <div class="mini-stat-label">Trùng</div>
-            </div>
-            <div class="mini-stat">
-              <div id="logStatFail" class="mini-stat-num red">0</div>
-              <div class="mini-stat-label">Lỗi</div>
-            </div>
-          </div>
-
-          <div class="orders-toolbar">
-            <div id="logSegmented" class="ios-segmented" role="tablist">
-              <div class="ios-seg-indicator"></div>
-              <button class="ios-seg-btn active" data-log-filter="all" type="button">Tất cả</button>
-              <button class="ios-seg-btn" data-log-filter="added" type="button">Mới</button>
-              <button class="ios-seg-btn" data-log-filter="duplicate" type="button">Trùng</button>
-              <button class="ios-seg-btn" data-log-filter="failed" type="button">Lỗi</button>
-            </div>
-            <div class="ios-search">
-              <span id="iconSearchLog" class="ios-search-icon"></span>
-              <input id="logSearchInput" type="search" placeholder="Tìm tên file, nội dung…" />
-              <button id="btnClearLogSearch" class="ios-search-clear hidden" type="button" aria-label="Xóa tìm kiếm"></button>
-            </div>
-          </div>
-
-          <div class="two-col" style="margin-bottom: 14px;">
-            <button id="btnExportScanLog" class="ios-btn ios-btn-tinted ios-btn-sm" type="button">Xuất CSV</button>
-            <button id="btnClearScanLog" class="ios-btn ios-btn-danger ios-btn-sm" type="button">Xóa nhật ký</button>
-          </div>
-        </div>
-
-        <div id="scanLogGroupWrap" class="ios-group hidden">
-          <div id="scanLogList" class="log-list"></div>
-        </div>
-        <p id="logTruncateHint" class="ios-section-footer hidden"></p>
-
-        <div id="scanLogEmpty" class="ios-empty">
-          <div id="iconEmptyLog" class="ios-empty-icon"></div>
-          <h3>Chưa có lượt nạp</h3>
-          <p>Lịch sử tải ảnh và dán mã sẽ hiện tại đây.</p>
+      <!-- Compact 1-Row Auto Strip (chỉ hiện khi có đơn chờ) -->
+      <section id="autoStrip" class="auto-strip hidden">
+        <label class="auto-strip-toggle" for="autoNextToggle">
+          <span class="ios-switch ios-switch-sm">
+            <input id="autoNextToggle" type="checkbox" />
+            <span class="ios-switch-track"></span>
+          </span>
+          <span>Tự chuyển sau 3s</span>
+        </label>
+        <div class="ios-select-wrap auto-strip-sort">
+          <select id="sortSelect" class="ios-select" aria-label="Thứ tự thanh toán">
+            <option value="order">Thứ tự nạp</option>
+            <option value="asc">Nhỏ → lớn</option>
+            <option value="desc">Lớn → nhỏ</option>
+          </select>
+          <span id="iconSortChevron"></span>
         </div>
       </section>
 
-      <!-- ==================== TAB 3: BÁO CÁO ==================== -->
-      <section id="view-summary" class="tab-view" data-title="Báo cáo">
-        <div class="ios-large-title-wrap">
-          <h1 class="ios-large-title">Báo cáo</h1>
+      <!-- Failed Files Banner -->
+      <button id="failedFilesBanner" class="ios-alert-banner stack-gap-12 hidden" type="button">
+        <span id="iconFailedBanner"></span>
+        <span class="ios-alert-banner-body"><strong id="failedFilesCount">0</strong> ảnh đọc lỗi — bấm xem tên file</span>
+        <span id="iconFailedChevron" class="ios-chevron"></span>
+      </button>
+
+      <!-- Minimal Filter & Optional Search -->
+      <section id="ordersToolbar" class="orders-toolbar simple-toolbar hidden">
+        <div id="ordersSegmented" class="ios-segmented" role="tablist">
+          <div class="ios-seg-indicator"></div>
+          <button class="ios-seg-btn active" data-filter="pending" role="tab" type="button">
+            <span>Chờ</span>
+            <span id="segPendingBadge" class="seg-count zero">0</span>
+          </button>
+          <button class="ios-seg-btn" data-filter="issue" role="tab" type="button">
+            <span>Lỗi</span>
+            <span id="segIssueBadge" class="seg-count zero">0</span>
+          </button>
+          <button class="ios-seg-btn" data-filter="done" role="tab" type="button">
+            <span>Xong</span>
+            <span id="segDoneBadge" class="seg-count zero">0</span>
+          </button>
         </div>
 
-        <div id="summaryEmpty" class="ios-empty">
-          <div id="iconEmptyReport" class="ios-empty-icon"></div>
-          <h3>Chưa có dữ liệu</h3>
-          <p>Tổng kết ca và đối soát sẽ hiện khi có đơn.</p>
+        <div id="searchBarWrap" class="ios-search hidden">
+          <span id="iconSearchOrders" class="ios-search-icon"></span>
+          <input id="searchInput" type="search" placeholder="Tìm STK, tiền, ngân hàng, ND…" />
+          <button id="btnClearSearch" class="ios-search-clear hidden" type="button" aria-label="Xóa tìm kiếm"></button>
         </div>
 
-        <div id="summaryContentWrap" class="hidden">
-          <div class="summary-hero-card">
-            <div class="ring-chart-wrap">
-              <svg width="116" height="116" viewBox="0 0 116 116" style="transform: rotate(-90deg);">
-                <circle cx="58" cy="58" r="48" fill="none" stroke="var(--bg-fill-tertiary)" stroke-width="11" />
-                <circle id="ringDoneArc" cx="58" cy="58" r="48" fill="none" stroke="var(--ios-green)" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 302" style="display:none;" />
-                <circle id="ringIssueArc" cx="58" cy="58" r="48" fill="none" stroke="var(--ios-orange)" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 302" stroke-dashoffset="0" style="display:none;" />
-              </svg>
-              <div class="ring-chart-center">
-                <div id="ringPctText" class="ring-pct">0%</div>
-                <div id="ringSubText" class="ring-sub">0/0 đơn</div>
-              </div>
-            </div>
-
-            <div class="summary-legend">
-              <div class="legend-row">
-                <span class="legend-left"><span class="legend-dot" style="background: var(--ios-green);"></span>Đã nộp</span>
-                <span id="sumDoneText" class="legend-val">0 đ</span>
-              </div>
-              <div class="legend-row">
-                <span class="legend-left"><span class="legend-dot" style="background: var(--ios-orange);"></span>Cần xử lý</span>
-                <span id="sumIssueText" class="legend-val">0 đ</span>
-              </div>
-              <div class="legend-row">
-                <span class="legend-left"><span class="legend-dot" style="background: var(--ios-gray-2);"></span>Chờ nộp</span>
-                <span id="sumPendingText" class="legend-val">0 đ</span>
-              </div>
-              <div class="legend-row" style="padding-top: 6px; border-top: 0.5px solid var(--separator);">
-                <span class="legend-left" style="font-weight: 600; color: var(--label-primary);">Tổng cộng</span>
-                <span id="sumTotalText" class="legend-val">0 đ</span>
-              </div>
-            </div>
-          </div>
-          <p id="summarySessionInfo" class="ios-section-footer hidden"></p>
-
-          <div class="ios-section">
-            <div id="summaryActionGrid" class="summary-action-grid">
-              <button id="btnSummaryExport" class="ios-btn ios-btn-primary ios-btn-block" type="button">Xuất CSV đối soát</button>
-              <button id="btnRetryAllIssues" class="ios-btn ios-btn-teal hidden" type="button">Thử lại đơn lỗi</button>
-            </div>
+        <div id="ordersBulkRow" class="orders-bulk-row hidden">
+          <span id="ordersCountLabel" class="muted-sm tabular">0 đơn</span>
+          <div class="bulk-actions-inline">
+            <button id="btnRetryAllIssuesInline" class="ios-btn-plain hidden" style="font-size:13px;font-weight:600;padding:2px 6px;" type="button">Thử lại lỗi</button>
+            <button id="btnQuickDeleteAll" class="ios-btn-plain danger-text" type="button">Xóa bớt</button>
           </div>
         </div>
+      </section>
 
-        <section id="summaryIssuesSection" class="ios-section hidden">
-          <div class="ios-section-header">Đơn cần xử lý lại</div>
-          <div id="summaryIssuesList" class="ios-group"></div>
-        </section>
+      <!-- Empty State -->
+      <section id="emptyState" class="ios-empty simple-empty">
+        <div id="iconEmptyQr" class="ios-empty-icon"></div>
+        <h3>Chưa có đơn</h3>
+        <p>Chọn kho ảnh QR, chọn ảnh lẻ, hoặc dán Ctrl+V để bắt đầu.</p>
+      </section>
 
-        <section id="summaryFailedSection" class="ios-section hidden">
-          <div class="ios-section-header">Ảnh QR đọc lỗi (tải lại từ J&amp;T)</div>
+      <!-- Order List -->
+      <section id="orderList" class="order-list" aria-live="polite"></section>
+    </main>
+
+    <!-- Sticky Bottom Action Bar (1-hand mobile operation) -->
+    <div id="floatingLoopBar" class="floating-loop-bar bottom-dock hidden">
+      <div class="floating-loop-info">
+        <div class="floating-loop-label">
+          <span class="nav-status-dot"></span>
+          <span id="floatLoopLabel">Đơn kế tiếp</span>
+        </div>
+        <div id="floatLoopDetail" class="floating-loop-detail">#1 · 0 đ</div>
+      </div>
+      <button id="btnPayNext" class="ios-btn ios-btn-teal" type="button">Mở ngân hàng →</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL SHEETS ==================== -->
+
+  <!-- Sheet: Chọn Ngân hàng Thanh toán (34 app VietQR) -->
+  <div id="bankPickerModal" class="ios-modal hidden" role="dialog" aria-modal="true" aria-label="Chọn ngân hàng thanh toán">
+    <div class="ios-sheet">
+      <div class="ios-sheet-grabber"></div>
+      <div class="ios-sheet-header">
+        <div>
+          <h3 class="ios-sheet-title">Chọn ngân hàng</h3>
+          <div class="ios-sheet-subtitle">Hỗ trợ đầy đủ 34 app VietQR</div>
+        </div>
+        <button id="btnCloseBankPicker" class="ios-sheet-close" type="button" aria-label="Đóng"></button>
+      </div>
+      <div class="bank-picker-search-wrap">
+        <div class="ios-search">
+          <span id="iconSearchBanks" class="ios-search-icon"></span>
+          <input id="bankSearchInput" type="search" placeholder="Tìm tên ngân hàng (VD: MB, VCB, BIDV, TCB…)" />
+          <button id="btnClearBankSearch" class="ios-search-clear hidden" type="button" aria-label="Xóa tìm kiếm"></button>
+        </div>
+      </div>
+      <div id="bankPickerList" class="ios-sheet-scroll bank-picker-scroll"></div>
+    </div>
+  </div>
+
+  <!-- Sheet: Cài đặt & Báo cáo gọn -->
+  <div id="settingsModal" class="ios-modal hidden" role="dialog" aria-modal="true" aria-label="Cài đặt và báo cáo">
+    <div class="ios-sheet">
+      <div class="ios-sheet-grabber"></div>
+      <div class="ios-sheet-header">
+        <div>
+          <h3 class="ios-sheet-title">Cài đặt &amp; Báo cáo</h3>
+          <div class="ios-sheet-subtitle">Đa ngân hàng VietQR · v4.2</div>
+        </div>
+        <button id="btnCloseSettings" class="ios-sheet-close" type="button" aria-label="Đóng"></button>
+      </div>
+      <div class="ios-sheet-scroll">
+        <!-- Mini Report Card -->
+        <div id="summaryCard" class="summary-mini-card">
+          <div class="summary-mini-grid">
+            <div class="summary-mini-item">
+              <span class="summary-mini-lbl">Đã nộp</span>
+              <strong id="sumDoneText" class="green">0 đ</strong>
+            </div>
+            <div class="summary-mini-item">
+              <span class="summary-mini-lbl">Lỗi</span>
+              <strong id="sumIssueText" class="orange">0 đ</strong>
+            </div>
+            <div class="summary-mini-item">
+              <span class="summary-mini-lbl">Chờ</span>
+              <strong id="sumPendingText">0 đ</strong>
+            </div>
+            <div class="summary-mini-item">
+              <span class="summary-mini-lbl">Tổng</span>
+              <strong id="sumTotalText">0 đ</strong>
+            </div>
+          </div>
+          <p id="summarySessionInfo" class="summary-mini-foot hidden"></p>
+        </div>
+
+        <div class="two-col" style="margin-top: 10px;">
+          <button id="btnSummaryExport" class="ios-btn ios-btn-primary ios-btn-sm" type="button">Xuất CSV đơn</button>
+          <button id="btnSettingsExportLog" class="ios-btn ios-btn-tinted ios-btn-sm" type="button">Xuất CSV nhật ký</button>
+        </div>
+
+        <!-- Android APK Download Section -->
+        <div class="sheet-sec">
+          <div class="ios-section-header">Ứng dụng Android</div>
+          <div class="ios-group">
+            <a id="btnSettingsDownloadApk" class="ios-row is-interactive apk-download-row" href="./dist/QR-COD.apk" download="QR-COD.apk">
+              <span id="iconSettingsApk" class="row-leading-icon apk"></span>
+              <div class="ios-row-body">
+                <div class="ios-row-title semibold">Tải file APK về máy</div>
+                <div id="settingsApkSubtitle" class="ios-row-subtitle">QR COD v6.0 · Đầy đủ 34 ngân hàng</div>
+              </div>
+              <span class="ios-badge blue">APK</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Failed Files Section (chỉ hiện khi có ảnh đọc lỗi) -->
+        <div id="summaryFailedSection" class="sheet-sec hidden">
+          <div class="ios-section-header">Ảnh QR đọc lỗi</div>
           <div id="summaryFailedList" class="ios-group"></div>
-        </section>
-      </section>
-
-      <!-- ==================== TAB 4: CÀI ĐẶT ==================== -->
-      <section id="view-settings" class="tab-view" data-title="Cài đặt">
-        <div class="ios-large-title-wrap">
-          <h1 class="ios-large-title">Cài đặt</h1>
+          <button id="btnClearFailedFiles" class="ios-btn ios-btn-secondary ios-btn-block ios-btn-sm" style="margin-top:8px;" type="button">Xóa danh sách ảnh lỗi</button>
         </div>
 
-        <!-- Storage Section -->
-        <section class="ios-section" style="margin-top: 4px;">
-          <div class="ios-section-header">Bộ nhớ</div>
-          <div class="ios-group storage-card">
-            <div class="storage-head">
-              <div>
-                <div class="storage-title">Dung lượng đang dùng</div>
-                <div id="storageUsageText" class="storage-sub">Đang kiểm tra…</div>
+        <!-- Bank & Automation & Appearance -->
+        <div class="sheet-sec">
+          <div class="ios-section-header">Ngân hàng &amp; Tự động</div>
+          <div class="ios-group">
+            <button id="settingsPickBankBtn" class="ios-row is-interactive" type="button">
+              <span id="settingsBankDot" class="bank-row-avatar">BI</span>
+              <div class="ios-row-body">
+                <div class="ios-row-title">Ngân hàng thanh toán</div>
+                <div id="settingsBankName" class="ios-row-subtitle">BIDV SmartBanking · Tự điền</div>
               </div>
-              <span id="storageEngineBadge" class="ios-badge green">Tự động lưu</span>
+              <span class="ios-chevron" id="chevBank"></span>
+            </button>
+            <div class="ios-row">
+              <div class="ios-row-body">
+                <div class="ios-row-title">Tự chốt sau 3 giây</div>
+                <div class="ios-row-subtitle">Tự đánh dấu Xong &amp; mở đơn kế khi quay lại</div>
+              </div>
+              <label class="ios-switch">
+                <input id="settingsAutoNext" type="checkbox" />
+                <span class="ios-switch-track"></span>
+              </label>
             </div>
-            <div class="ios-progress-track">
-              <div id="storageBarFill" class="ios-progress-fill blue" style="width: 2%;"></div>
+            <div class="ios-row">
+              <div class="ios-row-body">
+                <div id="settingsAutoOpenTitle" class="ios-row-title">Tự mở app ngân hàng khi chuyển đơn</div>
+                <div class="ios-row-subtitle">Bấm Đã chuyển là mở ngay đơn tiếp</div>
+              </div>
+              <label class="ios-switch">
+                <input id="settingsAutoOpen" type="checkbox" checked />
+                <span class="ios-switch-track"></span>
+              </label>
             </div>
-            <div class="storage-meta-grid">
-              <div class="storage-metric">
-                <div id="storageItemsCount" class="storage-metric-val">0</div>
-                <div class="storage-metric-lbl">Đơn</div>
+            <div class="ios-row">
+              <div class="ios-row-body">
+                <div class="ios-row-title">Sắp xếp đơn</div>
               </div>
-              <div class="storage-metric">
-                <div id="storageLogsCount" class="storage-metric-val">0</div>
-                <div class="storage-metric-lbl">Nhật ký</div>
-              </div>
-              <div class="storage-metric">
-                <div id="storageFailedCount" class="storage-metric-val">0</div>
-                <div class="storage-metric-lbl">Ảnh lỗi</div>
+              <div class="ios-select-wrap">
+                <select id="settingsSortSelect" class="ios-select">
+                  <option value="order">Thứ tự nạp</option>
+                  <option value="asc">Nhỏ → lớn</option>
+                  <option value="desc">Lớn → nhỏ</option>
+                </select>
+                <span id="iconSetSortChevron"></span>
               </div>
             </div>
           </div>
-          <div class="ios-group" style="margin-top: 10px;">
-            <button id="btnInspectStorage" class="ios-row has-icon is-interactive" type="button">
-              <span id="iconSetInspect" class="ios-row-icon indigo"></span>
-              <div class="ios-row-body">
-                <div class="ios-row-title">Xem bộ nhớ đang lưu gì</div>
-              </div>
-              <span class="ios-chevron" id="chevInspect"></span>
-            </button>
-            <button id="btnOptimizeStorage" class="ios-row has-icon is-interactive" type="button">
-              <span id="iconSetOptimize" class="ios-row-icon teal"></span>
-              <div class="ios-row-body">
-                <div class="ios-row-title">Dọn tối ưu bộ nhớ</div>
-                <div class="ios-row-subtitle">Xóa cache tạm &amp; cắt log quá 5.000 dòng</div>
-              </div>
-            </button>
-          </div>
-        </section>
 
-        <!-- Appearance Section -->
-        <section class="ios-section">
-          <div class="ios-section-header">Giao diện</div>
-          <div class="ios-group" style="padding: 12px 14px;">
+          <div class="ios-group" style="padding: 10px 12px; margin-top: 10px;">
             <div id="themeSegmented" class="ios-segmented">
               <div class="ios-seg-indicator"></div>
               <button class="ios-seg-btn active" data-theme-pick="auto" type="button">Tự động</button>
@@ -398,156 +337,65 @@
               <button class="ios-seg-btn" data-theme-pick="dark" type="button">Tối</button>
             </div>
           </div>
-        </section>
+        </div>
 
-        <!-- Payment Preferences -->
-        <section class="ios-section">
-          <div class="ios-section-header">Thanh toán</div>
+        <!-- Storage & Backup -->
+        <div class="sheet-sec">
+          <div class="ios-section-header">Bộ nhớ &amp; Sao lưu</div>
           <div class="ios-group">
-            <div class="ios-row has-icon">
-              <span id="iconSetBank" class="ios-row-icon blue"></span>
+            <div class="ios-row">
               <div class="ios-row-body">
-                <div class="ios-row-title">Ngân hàng mặc định</div>
+                <div class="ios-row-title">Dung lượng đang dùng</div>
+                <div id="storageUsageText" class="ios-row-subtitle">Đang kiểm tra…</div>
               </div>
-              <div class="ios-select-wrap">
-                <select id="settingsBankSelect" class="ios-select" aria-label="Ngân hàng mặc định"></select>
-                <span id="iconSetBankChevron"></span>
-              </div>
+              <span id="storageMetaSummary" class="ios-badge green tabular">0 đơn</span>
             </div>
-            <div class="ios-row has-icon">
-              <span id="iconSetBolt" class="ios-row-icon green"></span>
+            <button id="btnOptimizeStorage" class="ios-row is-interactive" type="button">
               <div class="ios-row-body">
-                <div class="ios-row-title">Tự động tiếp sau 3 giây</div>
-                <div class="ios-row-subtitle">Tự chốt Đã nộp khi quay lại app</div>
+                <div class="ios-row-title">Dọn tối ưu bộ nhớ</div>
               </div>
-              <label class="ios-switch">
-                <input id="settingsAutoNext" type="checkbox" />
-                <span class="ios-switch-track"></span>
-              </label>
-            </div>
-            <div class="ios-row has-icon">
-              <span id="iconSetSort" class="ios-row-icon teal"></span>
-              <div class="ios-row-body">
-                <div class="ios-row-title">Sắp xếp mặc định</div>
-              </div>
-              <div class="ios-select-wrap">
-                <select id="settingsSortSelect" class="ios-select">
-                  <option value="order">Thứ tự nạp</option>
-                  <option value="asc">Tiền nhỏ → lớn</option>
-                  <option value="desc">Tiền lớn → nhỏ</option>
-                </select>
-                <span id="iconSetSortChevron"></span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Backup & Export -->
-        <section class="ios-section">
-          <div class="ios-section-header">Sao lưu &amp; Xuất dữ liệu</div>
-          <div class="ios-group">
-            <button id="btnSettingsExportCsv" class="ios-row has-icon is-interactive" type="button">
-              <span id="iconSetCsv" class="ios-row-icon blue"></span>
-              <div class="ios-row-body">
-                <div class="ios-row-title">Xuất CSV đối soát đơn</div>
-              </div>
-              <span class="ios-chevron" id="chev1"></span>
+              <span class="ios-chevron" id="chevOpt"></span>
             </button>
-            <button id="btnSettingsExportLog" class="ios-row has-icon is-interactive" type="button">
-              <span id="iconSetLogCsv" class="ios-row-icon indigo"></span>
+            <button id="btnForgetSavedDir" class="ios-row is-interactive hidden" type="button">
               <div class="ios-row-body">
-                <div class="ios-row-title">Xuất CSV nhật ký nạp</div>
+                <div class="ios-row-title">Quên kho ảnh đã nhớ</div>
+                <div id="savedDirSettingName" class="ios-row-subtitle"></div>
               </div>
-              <span class="ios-chevron" id="chev2"></span>
             </button>
-            <button id="btnBackupJson" class="ios-row has-icon is-interactive" type="button">
-              <span id="iconSetBackup" class="ios-row-icon green"></span>
+            <button id="btnBackupJson" class="ios-row is-interactive" type="button">
               <div class="ios-row-body">
-                <div class="ios-row-title">Sao lưu toàn bộ (JSON)</div>
+                <div class="ios-row-title">Sao lưu JSON</div>
               </div>
-              <span class="ios-chevron" id="chev3"></span>
+              <span class="ios-chevron" id="chevBackup"></span>
             </button>
-            <label class="ios-row has-icon is-interactive" style="cursor: pointer;">
-              <span id="iconSetRestore" class="ios-row-icon orange"></span>
+            <label class="ios-row is-interactive" style="cursor: pointer;">
               <div class="ios-row-body">
-                <div class="ios-row-title">Khôi phục từ file JSON</div>
+                <div class="ios-row-title">Khôi phục JSON</div>
               </div>
-              <span class="ios-chevron" id="chev4"></span>
+              <span class="ios-chevron" id="chevRestore"></span>
               <input id="restoreJsonInput" type="file" accept="application/json,.json" hidden />
             </label>
           </div>
-        </section>
+        </div>
 
-        <!-- Cleanup Section -->
-        <section class="ios-section">
-          <div class="ios-section-header">Quản lý &amp; Dọn dẹp</div>
+        <!-- Cleanup -->
+        <div class="sheet-sec">
           <div class="ios-group">
-            <button id="btnClearFailedFiles" class="ios-row has-icon is-interactive" type="button">
-              <span id="iconSetClearFail" class="ios-row-icon gray"></span>
+            <button id="btnClearDone" class="ios-row is-interactive" type="button">
               <div class="ios-row-body">
-                <div class="ios-row-title">Xóa danh sách ảnh đọc lỗi</div>
+                <div class="ios-row-title" style="color: var(--ios-orange-text);">Xóa các đơn đã nộp</div>
               </div>
             </button>
-            <button id="btnClearDone" class="ios-row has-icon is-interactive" type="button">
-              <span id="iconSetClearDone" class="ios-row-icon orange"></span>
-              <div class="ios-row-body">
-                <div class="ios-row-title">Xóa các đơn ĐÃ nộp</div>
-              </div>
-            </button>
-            <button id="btnClearAll" class="ios-row has-icon is-interactive" type="button">
-              <span id="iconSetClearAll" class="ios-row-icon red"></span>
+            <button id="btnClearAll" class="ios-row is-interactive" type="button">
               <div class="ios-row-body">
                 <div class="ios-row-title danger semibold">Xóa TẤT CẢ (kết thúc ca)</div>
               </div>
             </button>
           </div>
-        </section>
-
-        <div class="app-version-footer">
-          QR COD → BIDV · v3.0
         </div>
-      </section>
-    </main>
-
-    <!-- Floating Active Loop Capsule -->
-    <div id="floatingLoopBar" class="floating-loop-bar hidden">
-      <div class="floating-loop-info">
-        <div class="floating-loop-label">
-          <span class="nav-status-dot"></span>
-          <span id="floatLoopLabel">Đơn tiếp theo</span>
-        </div>
-        <div id="floatLoopDetail" class="floating-loop-detail">#1 · 0 đ</div>
       </div>
-      <button id="btnPayNext" class="ios-btn ios-btn-teal ios-btn-sm" type="button">Mở BIDV →</button>
     </div>
-
-    <!-- iOS Translucent Bottom Tab Bar -->
-    <nav class="ios-tabbar" aria-label="Điều hướng chính">
-      <div class="ios-tabbar-inner">
-        <button class="ios-tab active" data-tab="orders" type="button">
-          <span class="ios-tab-icon" id="iconTabOrders"></span>
-          <span>Đơn COD</span>
-        </button>
-        <button class="ios-tab" data-tab="log" type="button">
-          <span class="ios-tab-icon" id="iconTabLog"></span>
-          <span>Nhật ký</span>
-        </button>
-        <button class="ios-tab" data-tab="summary" type="button">
-          <span class="ios-tab-icon">
-            <span id="iconTabReport"></span>
-            <span id="tabReportBadge" class="ios-tab-badge hidden">0</span>
-          </span>
-          <span>Báo cáo</span>
-        </button>
-        <button class="ios-tab" data-tab="settings" type="button">
-          <span class="ios-tab-icon" id="iconTabSettings"></span>
-          <span>Cài đặt</span>
-        </button>
-      </div>
-    </nav>
   </div>
-
-  <!-- ==================== MODAL SHEETS ==================== -->
 
   <!-- Sheet: Dán chuỗi VietQR -->
   <div id="pasteModal" class="ios-modal hidden" role="dialog" aria-modal="true" aria-label="Dán mã QR">
@@ -556,12 +404,12 @@
       <div class="ios-sheet-header">
         <div>
           <h3 class="ios-sheet-title">Dán mã QR</h3>
-          <div class="ios-sheet-subtitle">Mỗi dòng một mã QR</div>
+          <div class="ios-sheet-subtitle">Mỗi dòng một mã VietQR (hoặc Ctrl+V ảnh ngoài màn hình)</div>
         </div>
         <button id="btnClosePaste" class="ios-sheet-close" type="button" aria-label="Đóng"></button>
       </div>
       <div class="ios-sheet-scroll">
-        <textarea id="pasteTextarea" rows="6" class="ios-textarea" placeholder="Dán mã QR vào đây…"></textarea>
+        <textarea id="pasteTextarea" rows="6" class="ios-textarea" placeholder="000201010212..."></textarea>
       </div>
       <div class="ios-sheet-actions">
         <button id="btnSubmitPaste" class="ios-btn ios-btn-primary ios-btn-block ios-btn-lg" type="button">Giải mã &amp; Thêm</button>
@@ -575,24 +423,24 @@
       <div class="ios-sheet-grabber"></div>
       <div class="ios-sheet-header">
         <div>
-          <h3 id="detailTitle" class="ios-sheet-title">Chi tiết mã QR</h3>
+          <h3 id="detailTitle" class="ios-sheet-title">Chi tiết đơn</h3>
           <div id="detailSubtitle" class="ios-sheet-subtitle"></div>
         </div>
         <button id="btnCloseDetail" class="ios-sheet-close" type="button" aria-label="Đóng"></button>
       </div>
       <div id="detailBody" class="ios-sheet-scroll"></div>
       <div class="ios-sheet-actions">
-        <button id="detailOpenBidv" class="ios-btn ios-btn-teal ios-btn-block ios-btn-lg" type="button">Mở BIDV SmartBanking</button>
+        <button id="detailOpenBidv" class="ios-btn ios-btn-teal ios-btn-block ios-btn-lg" type="button">Mở app ngân hàng</button>
         <div class="two-col">
-          <button id="detailToggleDone" class="ios-btn ios-btn-success" type="button">Đánh dấu Đã nộp</button>
+          <button id="detailToggleDone" class="ios-btn ios-btn-success" type="button">Đã nộp</button>
           <button id="detailMarkIssue" class="ios-btn ios-btn-warn" type="button">Báo lỗi</button>
         </div>
-        <button id="detailDelete" class="ios-btn ios-btn-danger ios-btn-block ios-btn-sm" style="height: 40px;" type="button">Xóa bill này</button>
+        <button id="detailDelete" class="ios-btn ios-btn-danger ios-btn-block ios-btn-sm" style="height: 40px;" type="button">Xóa đơn này</button>
       </div>
     </div>
   </div>
 
-  <!-- Sheet: Xác nhận Vòng lặp khép kín -->
+  <!-- Sheet: Xác nhận Vòng lặp Thanh toán -->
   <div id="confirmReturnModal" class="ios-modal hidden" role="dialog" aria-modal="true" aria-label="Xác nhận giao dịch">
     <div class="ios-sheet">
       <div class="ios-sheet-grabber"></div>
@@ -601,19 +449,23 @@
           <h3 id="confirmHeading" class="ios-sheet-title">Đã chuyển xong?</h3>
           <div id="confirmMeta" class="ios-sheet-subtitle"></div>
         </div>
-        <button id="btnConfirmPause" class="ios-btn ios-btn-secondary ios-btn-xs" type="button">Tạm dừng</button>
+        <div class="confirm-header-right">
+          <button id="btnConfirmPickBank" class="bank-switch-pill bank-switch-sm" type="button" title="Đổi ngân hàng">
+            <span id="confirmBankLabel">BIDV</span>
+            <span id="iconConfirmBankChevron"></span>
+          </button>
+          <button id="btnConfirmPause" class="ios-btn ios-btn-secondary ios-btn-xs" type="button">Dừng</button>
+        </div>
       </div>
       <div class="ios-sheet-scroll">
         <div id="confirmMainContent">
           <div id="confirmReturnInfo"></div>
 
-          <p id="confirmGuideText" class="confirm-guide-text">
-            Bấm Đã chuyển để tự động mở đơn tiếp theo.
-          </p>
+          <p id="confirmGuideText" class="confirm-guide-text"></p>
 
           <div id="autoCountdownWrap" class="countdown-box stack-gap-12 hidden">
             <div class="countdown-top">
-              <span id="autoCountdownText">Tự chốt Đã nộp sau 3s…</span>
+              <span id="autoCountdownText">Tự chốt sau 3s…</span>
               <button id="btnCancelAutoNext" class="ios-btn-plain" style="padding: 0; font-size: 13px; font-weight: 600;" type="button">Hủy</button>
             </div>
             <div class="ios-progress-track">
@@ -622,42 +474,24 @@
           </div>
 
           <div id="confirmIssueBox" class="issue-picker-box stack-gap-12 hidden">
-            <div class="issue-picker-title">Xác nhận bỏ qua đơn này để sang đơn tiếp:</div>
             <div class="two-col">
-              <button id="btnQuickSkipConfirm" class="ios-btn ios-btn-warn ios-btn-sm" style="height: 44px; background: var(--ios-orange); color: #fff; font-weight: 700;" type="button">Xác nhận bỏ qua</button>
+              <button id="btnQuickSkipConfirm" class="ios-btn ios-btn-warn ios-btn-sm" style="height: 44px; background: var(--ios-orange); color: #fff; font-weight: 700;" type="button">Bỏ qua &amp; Tiếp</button>
               <button id="btnSaveIssuePause" class="ios-btn ios-btn-danger ios-btn-sm" style="height: 44px;" type="button">Bỏ qua &amp; Dừng</button>
             </div>
-            <div class="issue-picker-title" style="margin-top: 2px; font-weight: 500; font-size: 12px;">Lý do (không bắt buộc):</div>
             <div id="issueChips" class="chip-grid"></div>
-            <input id="issueNoteInput" type="text" class="ios-input" placeholder="Ghi chú thêm (tùy chọn)…" />
+            <input id="issueNoteInput" type="text" class="ios-input" placeholder="Ghi chú (tùy chọn)…" />
           </div>
-        </div>
-
-        <!-- Trạng thái chuyển tiếp gộp ngay trong cùng 1 sheet -->
-        <div id="confirmLaunchingState" class="confirm-launching hidden" role="status" aria-live="polite">
-          <div class="launching-icon-wrap">
-            <span class="launching-spinner"></span>
-          </div>
-          <div id="launchingTitle" class="launching-title">Đang mở BIDV</div>
-          <div id="launchingDetail" class="launching-detail">#1 · 0 đ</div>
-          <div id="launchingSub" class="launching-sub">Đang chuyển sang BIDV SmartBanking…</div>
         </div>
       </div>
 
       <div id="confirmSheetActions" class="ios-sheet-actions">
-        <div class="confirm-options-bar">
-          <label class="confirm-auto-open" for="chkAutoOpenBank">
-            <input id="chkAutoOpenBank" type="checkbox" checked />
-            <span class="confirm-checkbox-ui"></span>
-            <span id="autoOpenBankLabel">Tự mở BIDV khi chuyển đơn</span>
-          </label>
-          <div class="ios-select-wrap confirm-bank-picker">
-            <select id="confirmBankSelect" class="ios-select" aria-label="Đổi app ngân hàng"></select>
-            <span id="iconConfirmBankChevron"></span>
-          </div>
-        </div>
+        <label class="confirm-auto-open confirm-auto-bar" for="chkAutoOpenBank">
+          <input id="chkAutoOpenBank" type="checkbox" checked />
+          <span class="confirm-checkbox-ui"></span>
+          <span id="confirmAutoOpenLabel">Tự mở app ngân hàng đơn tiếp theo</span>
+        </label>
         <div class="two-col">
-          <button id="btnConfirmRetry" class="ios-btn ios-btn-teal ios-btn-lg" type="button">Mở lại BIDV</button>
+          <button id="btnConfirmRetry" class="ios-btn ios-btn-teal ios-btn-lg" type="button">Mở lại</button>
           <button id="btnConfirmPaidNext" class="ios-btn ios-btn-success ios-btn-lg" type="button">Đã chuyển</button>
         </div>
         <button id="btnToggleIssueBox" class="ios-btn ios-btn-warn ios-btn-block ios-btn-sm" style="height: 40px;" type="button">Lỗi / Bỏ qua</button>
@@ -678,37 +512,17 @@
       </div>
       <div class="ios-sheet-scroll">
         <div class="issue-picker-box">
-          <div class="issue-picker-title">Lý do sự cố:</div>
           <div id="issueModalChips" class="chip-grid"></div>
-          <input id="issueModalNote" type="text" class="ios-input" placeholder="Ghi chú thêm (tùy chọn)…" />
+          <input id="issueModalNote" type="text" class="ios-input" placeholder="Ghi chú (tùy chọn)…" />
         </div>
       </div>
       <div class="ios-sheet-actions">
-        <button id="btnIssueModalSave" class="ios-btn ios-btn-warn ios-btn-block ios-btn-lg" style="background: var(--ios-orange); color: #fff;" type="button">Lưu vào Cần xử lý</button>
+        <button id="btnIssueModalSave" class="ios-btn ios-btn-warn ios-btn-block ios-btn-lg" style="background: var(--ios-orange); color: #fff;" type="button">Lưu lỗi</button>
       </div>
     </div>
   </div>
 
-  <!-- Sheet: Kiểm tra chi tiết bộ nhớ đang lưu gì -->
-  <div id="storageInspectorModal" class="ios-modal hidden" role="dialog" aria-modal="true" aria-label="Chi tiết bộ nhớ">
-    <div class="ios-sheet">
-      <div class="ios-sheet-grabber"></div>
-      <div class="ios-sheet-header">
-        <div>
-          <h3 class="ios-sheet-title">Bộ nhớ đang lưu</h3>
-          <div id="storageInspectorSubtitle" class="ios-sheet-subtitle">Đang kiểm tra…</div>
-        </div>
-        <button id="btnCloseStorageInspector" class="ios-sheet-close" type="button" aria-label="Đóng"></button>
-      </div>
-      <div id="storageInspectorBody" class="ios-sheet-scroll"></div>
-      <div class="ios-sheet-actions">
-        <button id="btnInspectorOptimize" class="ios-btn ios-btn-teal ios-btn-block" type="button">Dọn tối ưu ngay</button>
-        <button id="btnForgetSavedDir" class="ios-btn ios-btn-secondary ios-btn-block ios-btn-sm hidden" style="height: 40px;" type="button">Quên thư mục đã nhớ</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Genuine iOS Action Sheet (replaces confirm()) -->
+  <!-- Genuine iOS Action Sheet -->
   <div id="actionSheet" class="ios-action-backdrop hidden" role="dialog" aria-modal="true">
     <div class="ios-action-stack">
       <div id="actionSheetGroup" class="ios-action-group"></div>
@@ -716,22 +530,22 @@
     </div>
   </div>
 
-  <!-- Desktop Drag & Drop Overlay -->
+  <!-- Drag & Drop Overlay -->
   <div id="dropOverlay" class="drop-overlay hidden">
     <div class="drop-overlay-card">
       <div id="iconDropOverlay" class="drop-overlay-icon"></div>
-      <h3>Thả ảnh hoặc thư mục vào đây</h3>
-      <p>Tự động lấy toàn bộ ảnh QR bên trong.</p>
+      <h3>Thả ảnh hoặc kho ảnh vào đây</h3>
+      <p>Tự động đọc &amp; lọc trùng toàn bộ mã QR.</p>
     </div>
   </div>
 
-  <!-- Dynamic Floating Toast Banner -->
+  <!-- Floating Toast Banner -->
   <div id="toast" class="ios-toast hidden" role="status" aria-live="polite">
     <span id="toastText"></span>
     <button id="toastUndo" class="ios-toast-undo hidden" type="button">Hoàn tác</button>
   </div>
 
   <canvas id="decodeCanvas" hidden></canvas>
-  <script type="module" src="./js/app.js?v=3.8"></script>
+  <script type="module" src="./js/app.js?v=4.2"></script>
 </body>
 </html>
